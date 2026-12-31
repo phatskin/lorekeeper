@@ -1,0 +1,17 @@
+[Unit]
+Description=Lorekeeper feedback retention cleanup
+After=network-online.target postgresql.service
+
+[Service]
+Type=oneshot
+User=lorekeeper-feedback
+Group=lorekeeper-feedback
+WorkingDirectory=/opt/lorekeeper-feedback/current/backend/feedback
+EnvironmentFile=/etc/lorekeeper-feedback/backend.env
+ExecStart=/usr/bin/node /opt/lorekeeper-feedback/current/backend/feedback/src/retention.mjs
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/lorekeeper-feedback
+UMask=0077

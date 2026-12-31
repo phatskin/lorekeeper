@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Orange circled beetle with explicit fills so toolbar tinting cannot
+         replace the approved colour. -->
+    <path
+        android:fillColor="#FFFF9500"
+        android:pathData="M12,2A10,10 0,1 0,12 22A10,10 0,1 0,12 2" />
+    <path
+        android:fillColor="#FF2B164A"
+        android:pathData="M9.2,8.1L7.2,6.3L7.9,5.6L10.1,7.5C10.7,7.2 11.3,7 12,7C12.7,7 13.3,7.2 13.9,7.5L16.1,5.6L16.8,6.3L14.8,8.1C15.7,9 16.2,10.1 16.2,11.5V16.2C16.2,17.5 15.1,18.5 13.8,18.5H10.2C8.9,18.5 7.8,17.5 7.8,16.2V11.5C7.8,10.1 8.3,9 9.2,8.1M7.2,10.2H5.4V11.4H7.2V10.2M18.6,10.2H16.8V11.4H18.6V10.2M7.2,13.1H5.4V14.3H7.2V13.1M18.6,13.1H16.8V14.3H18.6V13.1M7.2,16H5.4V17.2H7.2V16M18.6,16H16.8V17.2H18.6V16M11.4,8.1H12.6V17.3H11.4V8.1" />
+</vector>

@@ -1,0 +1,23 @@
+[Unit]
+Description=Lorekeeper feedback API
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=lorekeeper-feedback
+Group=lorekeeper-feedback
+WorkingDirectory=/opt/lorekeeper-feedback/current/backend/feedback
+EnvironmentFile=/etc/lorekeeper-feedback/backend.env
+ExecStart=/usr/bin/node /opt/lorekeeper-feedback/current/backend/feedback/src/main.mjs
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/lorekeeper-feedback
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

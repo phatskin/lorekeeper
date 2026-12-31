@@ -1,0 +1,251 @@
+package local.oss.chronicle.features.bookdetails
+
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
+import androidx.recyclerview.widget.RecyclerView
+import local.oss.chronicle.R
+import local.oss.chronicle.data.model.Chapter
+import local.oss.chronicle.data.model.canonicalIdentity
+import local.oss.chronicle.databinding.ListItemAudiobookTrackBinding
+import local.oss.chronicle.databinding.ListItemDiscNumberSectionHeadingBinding
+import local.oss.chronicle.features.player.ChapterTimelineDiagnostics
+import local.oss.chronicle.features.bookdetails.ChapterListAdapter.ChapterListModel.ChapterItemModel
+import local.oss.chronicle.features.bookdetails.ChapterListAdapter.ChapterListModel.SectionHeaderWrapper
+import local.oss.chronicle.views.BottomSheetChooser
+import timber.log.Timber
+
+class ChapterListAdapter(
+    val clickListener: TrackClickListener,
+    includeChaptersHeading: Boolean = false,
+) :
+    ListAdapter<ChapterListAdapter.ChapterListModel, RecyclerView.ViewHolder>(
+        ChapterItemDiffCallback(),
+    ) {
+    /** Wrapper around [Chapter] and a section header */
+    sealed class ChapterListModel {
+        companion object {
+            const val CHAPTER_TYPE = 1
+            const val SECTION_HEADER_TYPE = 2
+        }
+
+        internal data class ChapterItemModel(val chapter: Chapter, val isActive: Boolean) :
+            ChapterListModel()
+
+        internal data class SectionHeaderWrapper(val section: SectionHeaderModel) :
+            ChapterListModel()
+    }
+
+    class SectionHeaderModel(val text: BottomSheetChooser.FormattableString)
+
+    private var activeChapter = Triple("", -1, -1L)
+    private var chapters = emptyList<Chapter>()
+    private val includeChaptersHeading = includeChaptersHeading
+
+    fun submitChapters(chapters: List<Chapter>?) {
+        if (chapters != null) {
+            this.chapters = chapters
+        }
+        ChapterTimelineDiagnostics.display(chapters)
+        // Add disc headers only if necessary. We use disc numbers if the final track is owned by
+        // a disc other than 1 (discNumber defaults to 1)
+        val listWithSections = mutableListOf<ChapterListModel>()
+        if (includeChaptersHeading) {
+            listWithSections.add(
+                SectionHeaderWrapper(
+                    SectionHeaderModel(
+                        BottomSheetChooser.FormattableString.ResourceString(R.string.chapters),
+                    ),
+                ),
+            )
+        }
+        if (!chapters.isNullOrEmpty() && chapters.last().discNumber > 1) {
+            // iterate through chapters, insert section headers as indicated by [Chapter.discNumber]
+            listWithSections.add(
+                SectionHeaderWrapper(
+                    SectionHeaderModel(
+                        BottomSheetChooser.FormattableString.ResourceString(
+                            R.string.disc_number,
+                            listOf("1"),
+                        ),
+                    ),
+                ),
+            )
+            listWithSections.add(ChapterItemModel(chapters.first(), isActive(chapters.first())))
+            chapters.fold(chapters.first()) { prev, curr ->
+                // Avoid adding an exact logical duplicate, but never use Plex's reusable chapter
+                // id to decide whether two physical chapter rows are distinct.
+                if (curr.canonicalIdentity() == prev.canonicalIdentity()) {
+                    return@fold curr
+                }
+                if (curr.discNumber > prev.discNumber) {
+                    listWithSections.add(
+                        SectionHeaderWrapper(
+                            SectionHeaderModel(
+                                BottomSheetChooser.FormattableString.ResourceString(
+                                    R.string.disc_number,
+                                    listOf(curr.discNumber.toString()),
+                                ),
+                            ),
+                        ),
+                    )
+                }
+                listWithSections.add(ChapterItemModel(curr, isActive(curr)))
+                curr
+            }
+
+            super.submitList(listWithSections)
+        } else {
+            if (chapters.isNullOrEmpty()) {
+                super.submitList(listWithSections)
+            } else {
+                listWithSections.addAll(chapters.map { ChapterItemModel(it, isActive(it)) })
+                super.submitList(listWithSections)
+            }
+        }
+    }
+
+    fun isActive(chapter: Chapter) =
+        chapter.trackId == activeChapter.first &&
+            chapter.discNumber == activeChapter.second &&
+            chapter.index == activeChapter.third
+
+    fun updateCurrentChapter(
+        trackId: String,
+        discNumber: Int,
+        chapterIndex: Long,
+    ) {
+        activeChapter = Triple(trackId, discNumber, chapterIndex)
+        Timber.i(
+            "Current chapter: track=${trackId.substringAfterLast(':')} " +
+                "disc=$discNumber chapter=$chapterIndex",
+        )
+        submitChapters(chapters)
+    }
+
+    override fun submitList(list: MutableList<ChapterListModel>?) {
+        throw IllegalAccessException("Clients must use ChapterListAdapter.submitChapters()")
+    }
+
+    override fun onCreateViewHolder(
+        parent: ViewGroup,
+        viewType: Int,
+    ): RecyclerView.ViewHolder {
+        return when (viewType) {
+            ChapterListModel.CHAPTER_TYPE -> ChapterViewHolder.from(parent, clickListener)
+            ChapterListModel.SECTION_HEADER_TYPE -> SectionHeaderViewHolder.from(parent)
+            else -> throw NoWhenBranchMatchedException()
+        }
+    }
+
+    override fun getItemViewType(position: Int): Int {
+        return when (getItem(position)) {
+            is ChapterItemModel -> ChapterListModel.CHAPTER_TYPE
+            is SectionHeaderWrapper -> ChapterListModel.SECTION_HEADER_TYPE
+            else -> throw NoWhenBranchMatchedException()
+        }
+    }
+
+    override fun onBindViewHolder(
+        viewHolder: RecyclerView.ViewHolder,
+        position: Int,
+    ) {
+        val item = getItem(position)
+        when (viewHolder) {
+            is ChapterViewHolder ->
+                viewHolder.bind(
+                    (item as ChapterItemModel).chapter,
+                    item.isActive,
+                )
+            is SectionHeaderViewHolder -> viewHolder.bind((item as SectionHeaderWrapper).section)
+            else -> throw NoWhenBranchMatchedException()
+        }
+    }
+
+    class ChapterViewHolder private constructor(
+        private val binding: ListItemAudiobookTrackBinding,
+        private val clickListener: TrackClickListener,
+    ) : RecyclerView.ViewHolder(binding.root) {
+        fun bind(
+            chapter: Chapter,
+            isActive: Boolean,
+        ) {
+            binding.chapter = chapter
+            binding.isActive = isActive
+            binding.clickListener = clickListener
+            binding.executePendingBindings()
+        }
+
+        companion object {
+            fun from(
+                parent: ViewGroup,
+                clickListener: TrackClickListener,
+            ): ChapterViewHolder {
+                val layoutInflater = LayoutInflater.from(parent.context)
+                val binding = ListItemAudiobookTrackBinding.inflate(layoutInflater, parent, false)
+                return ChapterViewHolder(binding, clickListener)
+            }
+        }
+    }
+
+    class SectionHeaderViewHolder private constructor(
+        private val binding: ListItemDiscNumberSectionHeadingBinding,
+    ) : RecyclerView.ViewHolder(binding.root) {
+        fun bind(heading: SectionHeaderModel) {
+            binding.sectionHeader = heading
+            binding.executePendingBindings()
+        }
+
+        companion object {
+            fun from(parent: ViewGroup): SectionHeaderViewHolder {
+                val layoutInflater = LayoutInflater.from(parent.context)
+                val binding =
+                    ListItemDiscNumberSectionHeadingBinding.inflate(layoutInflater, parent, false)
+                return SectionHeaderViewHolder(binding)
+            }
+        }
+    }
+
+    internal class ChapterItemDiffCallback : DiffUtil.ItemCallback<ChapterListModel>() {
+        override fun areItemsTheSame(
+                oldItem: ChapterListModel,
+            newItem: ChapterListModel,
+        ): Boolean {
+            return when {
+                oldItem is ChapterItemModel && newItem is ChapterItemModel -> {
+                    oldItem.chapter.canonicalIdentity() == newItem.chapter.canonicalIdentity()
+                }
+                oldItem is SectionHeaderWrapper && newItem is SectionHeaderWrapper -> {
+                    oldItem.section.text == newItem.section.text
+                }
+                else -> false
+            }
+        }
+
+        /**
+         * For the purposes of [ChapterListAdapter], the full content of the tracks should not be
+         * compared, as certain fields like might differ but not require a redraw of the view
+         */
+        override fun areContentsTheSame(
+            oldItem: ChapterListModel,
+            newItem: ChapterListModel,
+        ): Boolean {
+            return when {
+                oldItem is ChapterItemModel && newItem is ChapterItemModel -> {
+                    oldItem.chapter.canonicalIdentity() == newItem.chapter.canonicalIdentity() &&
+                        oldItem.chapter.title == newItem.chapter.title &&
+                        oldItem.isActive == newItem.isActive
+                }
+                oldItem is SectionHeaderWrapper && newItem is SectionHeaderWrapper -> {
+                    oldItem.section.text == newItem.section.text
+                }
+                else -> false
+            }
+        }
+    }
+}
+
+interface TrackClickListener {
+    fun onClick(chapter: Chapter)
+}

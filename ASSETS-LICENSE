@@ -1,0 +1,66 @@
+Chronicle Branding Assets License
+=================================
+
+Copyright (c) 2024 fabiogermann
+
+All Rights Reserved.
+
+Scope
+-----
+
+This file records the inherited Chronicle assets that were present in the
+starting codebase. The path patterns below refer only to those inherited
+Chronicle files. Current Lorekeeper-specific launcher and branding assets are
+separately documented in `docs/LOREKEEPER_ARTWORK_PROVENANCE.md` and are not
+being classified as Chronicle assets by this record.
+
+The following inherited assets are proprietary and may NOT be used, copied, modified,
+merged, published, distributed, sublicensed, or sold without explicit written
+permission from the copyright holder:
+
+1. LOGO AND BRANDING
+   - images/logo/ (all files)
+   - images/store_frame_template.svg
+
+2. HISTORICAL APP ICONS AND LAUNCHER GRAPHICS
+   - app/src/main/play_store_512.png
+   - app/src/main/res/mipmap-*/ (inherited Chronicle files only)
+   - app/src/main/res/mipmap-anydpi-v26/ (inherited Chronicle files only)
+   - app/src/main/res/drawable-v24/ic_launcher_foreground.xml
+
+3. PROMOTIONAL GRAPHICS AND SCREENSHOTS
+   - images/screenshots/ (all files)
+   - pages/assets/images/ (all files)
+   - app/src/main/play/listings/en-US/graphics/ (all files)
+   - app/src/main/res/drawable-v24/example_cover.png
+
+PERMITTED USES
+--------------
+These assets may be used for:
+- Displaying the Chronicle app in app stores
+- Editorial or journalistic coverage of the Chronicle project
+- Personal, non-commercial use with attribution
+
+PROHIBITED USES
+---------------
+Without explicit permission, you may NOT:
+- Use these assets to create derivative works or competing products
+- Use these assets in a way that suggests endorsement by the Chronicle project
+- Modify these assets for redistribution
+- Use these assets for commercial purposes
+
+FORKING THIS REPOSITORY
+-----------------------
+If you fork this repository, you MUST replace all assets listed above with
+your own original assets before distributing your fork. This includes but
+is not limited to app icons, logos, and promotional graphics.
+
+For questions or permissions, please open an issue on the GitHub repository.
+
+Lorekeeper branding
+-------------------
+
+The Lorekeeper headphones/books/moon/stars mark was created through
+AI-assisted design work for Lorekeeper and is distinct from the inherited
+Chronicle material above. Its final redistribution permission and licence are
+pending owner approval. No exclusive copyright ownership is claimed here.

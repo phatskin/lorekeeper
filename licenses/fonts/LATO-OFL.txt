@@ -1,0 +1,21 @@
+Lato font notice
+=================
+
+The bundled files:
+
+- app/src/main/res/font/lato.ttf
+- app/src/main/res/font/lato_bold.ttf
+
+identify themselves in their embedded name and licence metadata as:
+
+Copyright (c) 2010-2011 by tyPoland Lukasz Dziedzic, with Reserved Font Name
+"Lato". Licensed under the SIL Open Font License, Version 1.1.
+
+This notice is recorded from the actual bundled font files, not inferred from
+the font family name. The complete authoritative licence text is the SIL Open
+Font License, Version 1.1, available at:
+
+https://openfontlicense.org
+
+The reserved name "Lato" and the other terms of the SIL Open Font License must
+be preserved if the font files are modified or redistributed.

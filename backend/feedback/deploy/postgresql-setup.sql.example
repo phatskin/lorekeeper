@@ -1,0 +1,10 @@
+-- Run as a PostgreSQL administrator with values substituted locally.
+-- Do not commit the substituted file or database password.
+CREATE ROLE lorekeeper_feedback_runtime LOGIN PASSWORD '<install-from-secret-store>' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
+CREATE DATABASE lorekeeper_feedback OWNER lorekeeper_feedback_runtime;
+REVOKE ALL ON DATABASE lorekeeper_feedback FROM PUBLIC;
+GRANT CONNECT ON DATABASE lorekeeper_feedback TO lorekeeper_feedback_runtime;
+
+-- Migrations must run separately with a migration role that owns the schema.
+-- After migrations, grant only the required schema/table/sequence privileges to
+-- the runtime role. The runtime role must not be a superuser or schema owner.

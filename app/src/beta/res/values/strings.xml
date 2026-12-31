@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lorekeeper Beta</string>
+    <string name="mark_audio_stutter">Mark Audio Stutter</string>
+    <string name="share_audio_stutter_reports">Share Audio Stutter Reports</string>
+</resources>

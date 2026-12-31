@@ -1,0 +1,257 @@
+<resources>
+
+    <!-- Graphite is the default for both fresh installs and existing users. Runtime palette
+         selection uses one of the sibling Theme.Lorekeeper.* styles below. -->
+    <style name="AppTheme" parent="Theme.Lorekeeper.Graphite" />
+
+    <style name="Theme.Lorekeeper.Graphite" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="lorekeeperBackground">@color/palette_graphite_background</item>
+        <item name="lorekeeperSurface">@color/palette_graphite_surface</item>
+        <item name="lorekeeperElevatedSurface">@color/palette_graphite_elevated</item>
+        <item name="lorekeeperAccent">@color/palette_graphite_accent</item>
+        <item name="lorekeeperAccentPressed">@color/palette_graphite_accent_pressed</item>
+        <item name="lorekeeperPrimaryText">@color/palette_graphite_primary</item>
+        <item name="lorekeeperSecondaryText">@color/palette_graphite_secondary</item>
+        <item name="lorekeeperMutedText">@color/palette_graphite_muted</item>
+        <item name="lorekeeperOnAccent">@color/palette_graphite_on_accent</item>
+        <item name="lorekeeperInputSurface">@color/palette_graphite_input</item>
+        <item name="lorekeeperDivider">@color/palette_graphite_divider</item>
+        <item name="lorekeeperError">@color/palette_graphite_error</item>
+        <item name="lorekeeperWarning">@color/palette_graphite_warning</item>
+        <item name="lorekeeperSuccess">@color/palette_graphite_success</item>
+        <item name="lorekeeperScrim">@color/palette_graphite_scrim</item>
+        <item name="colorPrimary">@color/palette_graphite_surface</item>
+        <item name="colorPrimaryDark">@color/palette_graphite_background</item>
+        <item name="colorAccent">@color/palette_graphite_accent</item>
+        <item name="colorOnPrimary">@color/palette_graphite_primary</item>
+        <item name="colorPrimaryContainer">@color/palette_graphite_elevated</item>
+        <item name="colorOnPrimaryContainer">@color/palette_graphite_primary</item>
+        <item name="colorSecondary">@color/palette_graphite_accent</item>
+        <item name="colorOnSecondary">@color/palette_graphite_on_accent</item>
+        <item name="colorSecondaryContainer">@color/palette_graphite_elevated</item>
+        <item name="colorOnSecondaryContainer">@color/palette_graphite_primary</item>
+        <item name="colorSurface">@color/palette_graphite_surface</item>
+        <item name="colorOnSurface">@color/palette_graphite_primary</item>
+        <item name="colorSurfaceVariant">@color/palette_graphite_elevated</item>
+        <item name="colorOnSurfaceVariant">@color/palette_graphite_secondary</item>
+        <item name="android:colorBackground">@color/palette_graphite_background</item>
+        <item name="colorOnBackground">@color/palette_graphite_primary</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/palette_graphite_background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="chipStyle">@style/FilterChip</item>
+        <item name="chipGroupStyle">@style/FilterChipGroup</item>
+    </style>
+
+    <style name="Theme.Lorekeeper.Midnight" parent="Theme.Lorekeeper.Graphite">
+        <item name="lorekeeperBackground">@color/palette_midnight_background</item><item name="lorekeeperSurface">@color/palette_midnight_surface</item><item name="lorekeeperElevatedSurface">@color/palette_midnight_elevated</item><item name="lorekeeperAccent">@color/palette_midnight_accent</item><item name="lorekeeperAccentPressed">@color/palette_midnight_accent_pressed</item><item name="lorekeeperPrimaryText">@color/palette_midnight_primary</item><item name="lorekeeperSecondaryText">@color/palette_midnight_secondary</item><item name="lorekeeperMutedText">@color/palette_midnight_muted</item><item name="lorekeeperOnAccent">@color/palette_midnight_on_accent</item><item name="lorekeeperInputSurface">@color/palette_midnight_input</item><item name="lorekeeperDivider">@color/palette_midnight_divider</item><item name="lorekeeperError">@color/palette_midnight_error</item><item name="lorekeeperWarning">@color/palette_midnight_warning</item><item name="lorekeeperSuccess">@color/palette_midnight_success</item><item name="lorekeeperScrim">@color/palette_midnight_scrim</item>
+        <item name="colorPrimary">@color/palette_midnight_surface</item><item name="colorPrimaryDark">@color/palette_midnight_background</item><item name="colorAccent">@color/palette_midnight_accent</item><item name="colorOnPrimary">@color/palette_midnight_primary</item><item name="colorPrimaryContainer">@color/palette_midnight_elevated</item><item name="colorOnPrimaryContainer">@color/palette_midnight_primary</item><item name="colorSecondary">@color/palette_midnight_accent</item><item name="colorOnSecondary">@color/palette_midnight_on_accent</item><item name="colorSecondaryContainer">@color/palette_midnight_elevated</item><item name="colorOnSecondaryContainer">@color/palette_midnight_primary</item><item name="colorSurface">@color/palette_midnight_surface</item><item name="colorOnSurface">@color/palette_midnight_primary</item><item name="colorSurfaceVariant">@color/palette_midnight_elevated</item><item name="colorOnSurfaceVariant">@color/palette_midnight_secondary</item><item name="android:colorBackground">@color/palette_midnight_background</item><item name="colorOnBackground">@color/palette_midnight_primary</item><item name="android:navigationBarColor">@color/palette_midnight_background</item>
+    </style>
+
+    <style name="Theme.Lorekeeper.Forest" parent="Theme.Lorekeeper.Graphite">
+        <item name="lorekeeperBackground">@color/palette_forest_background</item><item name="lorekeeperSurface">@color/palette_forest_surface</item><item name="lorekeeperElevatedSurface">@color/palette_forest_elevated</item><item name="lorekeeperAccent">@color/palette_forest_accent</item><item name="lorekeeperAccentPressed">@color/palette_forest_accent_pressed</item><item name="lorekeeperPrimaryText">@color/palette_forest_primary</item><item name="lorekeeperSecondaryText">@color/palette_forest_secondary</item><item name="lorekeeperMutedText">@color/palette_forest_muted</item><item name="lorekeeperOnAccent">@color/palette_forest_on_accent</item><item name="lorekeeperInputSurface">@color/palette_forest_input</item><item name="lorekeeperDivider">@color/palette_forest_divider</item><item name="lorekeeperError">@color/palette_forest_error</item><item name="lorekeeperWarning">@color/palette_forest_warning</item><item name="lorekeeperSuccess">@color/palette_forest_success</item><item name="lorekeeperScrim">@color/palette_forest_scrim</item>
+        <item name="colorPrimary">@color/palette_forest_surface</item><item name="colorPrimaryDark">@color/palette_forest_background</item><item name="colorAccent">@color/palette_forest_accent</item><item name="colorOnPrimary">@color/palette_forest_primary</item><item name="colorPrimaryContainer">@color/palette_forest_elevated</item><item name="colorOnPrimaryContainer">@color/palette_forest_primary</item><item name="colorSecondary">@color/palette_forest_accent</item><item name="colorOnSecondary">@color/palette_forest_on_accent</item><item name="colorSecondaryContainer">@color/palette_forest_elevated</item><item name="colorOnSecondaryContainer">@color/palette_forest_primary</item><item name="colorSurface">@color/palette_forest_surface</item><item name="colorOnSurface">@color/palette_forest_primary</item><item name="colorSurfaceVariant">@color/palette_forest_elevated</item><item name="colorOnSurfaceVariant">@color/palette_forest_secondary</item><item name="android:colorBackground">@color/palette_forest_background</item><item name="colorOnBackground">@color/palette_forest_primary</item><item name="android:navigationBarColor">@color/palette_forest_background</item>
+    </style>
+
+    <style name="Theme.Lorekeeper.Obsidian" parent="Theme.Lorekeeper.Graphite">
+        <item name="lorekeeperBackground">@color/palette_obsidian_background</item><item name="lorekeeperSurface">@color/palette_obsidian_surface</item><item name="lorekeeperElevatedSurface">@color/palette_obsidian_elevated</item><item name="lorekeeperAccent">@color/palette_obsidian_accent</item><item name="lorekeeperAccentPressed">@color/palette_obsidian_accent_pressed</item><item name="lorekeeperPrimaryText">@color/palette_obsidian_primary</item><item name="lorekeeperSecondaryText">@color/palette_obsidian_secondary</item><item name="lorekeeperMutedText">@color/palette_obsidian_muted</item><item name="lorekeeperOnAccent">@color/palette_obsidian_on_accent</item><item name="lorekeeperInputSurface">@color/palette_obsidian_input</item><item name="lorekeeperDivider">@color/palette_obsidian_divider</item><item name="lorekeeperError">@color/palette_obsidian_error</item><item name="lorekeeperWarning">@color/palette_obsidian_warning</item><item name="lorekeeperSuccess">@color/palette_obsidian_success</item><item name="lorekeeperScrim">@color/palette_obsidian_scrim</item>
+        <item name="colorPrimary">@color/palette_obsidian_surface</item><item name="colorPrimaryDark">@color/palette_obsidian_background</item><item name="colorAccent">@color/palette_obsidian_accent</item><item name="colorOnPrimary">@color/palette_obsidian_primary</item><item name="colorPrimaryContainer">@color/palette_obsidian_elevated</item><item name="colorOnPrimaryContainer">@color/palette_obsidian_primary</item><item name="colorSecondary">@color/palette_obsidian_accent</item><item name="colorOnSecondary">@color/palette_obsidian_on_accent</item><item name="colorSecondaryContainer">@color/palette_obsidian_elevated</item><item name="colorOnSecondaryContainer">@color/palette_obsidian_primary</item><item name="colorSurface">@color/palette_obsidian_surface</item><item name="colorOnSurface">@color/palette_obsidian_primary</item><item name="colorSurfaceVariant">@color/palette_obsidian_elevated</item><item name="colorOnSurfaceVariant">@color/palette_obsidian_secondary</item><item name="android:colorBackground">@color/palette_obsidian_background</item><item name="colorOnBackground">@color/palette_obsidian_primary</item><item name="android:navigationBarColor">@color/palette_obsidian_background</item>
+    </style>
+
+    <style name="Theme.Lorekeeper.Slate" parent="Theme.Lorekeeper.Graphite">
+        <item name="lorekeeperBackground">@color/palette_slate_background</item><item name="lorekeeperSurface">@color/palette_slate_surface</item><item name="lorekeeperElevatedSurface">@color/palette_slate_elevated</item><item name="lorekeeperAccent">@color/palette_slate_accent</item><item name="lorekeeperAccentPressed">@color/palette_slate_accent_pressed</item><item name="lorekeeperPrimaryText">@color/palette_slate_primary</item><item name="lorekeeperSecondaryText">@color/palette_slate_secondary</item><item name="lorekeeperMutedText">@color/palette_slate_muted</item><item name="lorekeeperOnAccent">@color/palette_slate_on_accent</item><item name="lorekeeperInputSurface">@color/palette_slate_input</item><item name="lorekeeperDivider">@color/palette_slate_divider</item><item name="lorekeeperError">@color/palette_slate_error</item><item name="lorekeeperWarning">@color/palette_slate_warning</item><item name="lorekeeperSuccess">@color/palette_slate_success</item><item name="lorekeeperScrim">@color/palette_slate_scrim</item>
+        <item name="colorPrimary">@color/palette_slate_surface</item><item name="colorPrimaryDark">@color/palette_slate_background</item><item name="colorAccent">@color/palette_slate_accent</item><item name="colorOnPrimary">@color/palette_slate_primary</item><item name="colorPrimaryContainer">@color/palette_slate_elevated</item><item name="colorOnPrimaryContainer">@color/palette_slate_primary</item><item name="colorSecondary">@color/palette_slate_accent</item><item name="colorOnSecondary">@color/palette_slate_on_accent</item><item name="colorSecondaryContainer">@color/palette_slate_elevated</item><item name="colorOnSecondaryContainer">@color/palette_slate_primary</item><item name="colorSurface">@color/palette_slate_surface</item><item name="colorOnSurface">@color/palette_slate_primary</item><item name="colorSurfaceVariant">@color/palette_slate_elevated</item><item name="colorOnSurfaceVariant">@color/palette_slate_secondary</item><item name="android:colorBackground">@color/palette_slate_background</item><item name="colorOnBackground">@color/palette_slate_primary</item><item name="android:navigationBarColor">@color/palette_slate_background</item>
+    </style>
+
+    <style name="Theme.Lorekeeper.Paper" parent="Theme.Material3.Light.NoActionBar">
+        <item name="lorekeeperBackground">@color/palette_paper_background</item><item name="lorekeeperSurface">@color/palette_paper_surface</item><item name="lorekeeperElevatedSurface">@color/palette_paper_elevated</item><item name="lorekeeperAccent">@color/palette_paper_accent</item><item name="lorekeeperAccentPressed">@color/palette_paper_accent_pressed</item><item name="lorekeeperPrimaryText">@color/palette_paper_primary</item><item name="lorekeeperSecondaryText">@color/palette_paper_secondary</item><item name="lorekeeperMutedText">@color/palette_paper_muted</item><item name="lorekeeperOnAccent">@color/palette_paper_on_accent</item><item name="lorekeeperInputSurface">@color/palette_paper_input</item><item name="lorekeeperDivider">@color/palette_paper_divider</item><item name="lorekeeperError">@color/palette_paper_error</item><item name="lorekeeperWarning">@color/palette_paper_warning</item><item name="lorekeeperSuccess">@color/palette_paper_success</item><item name="lorekeeperScrim">@color/palette_paper_scrim</item>
+        <item name="colorPrimary">@color/palette_paper_surface</item><item name="colorPrimaryDark">@color/palette_paper_background</item><item name="colorAccent">@color/palette_paper_accent</item><item name="colorOnPrimary">@color/palette_paper_primary</item><item name="colorPrimaryContainer">@color/palette_paper_elevated</item><item name="colorOnPrimaryContainer">@color/palette_paper_primary</item><item name="colorSecondary">@color/palette_paper_accent</item><item name="colorOnSecondary">@color/palette_paper_on_accent</item><item name="colorSecondaryContainer">@color/palette_paper_elevated</item><item name="colorOnSecondaryContainer">@color/palette_paper_primary</item><item name="colorSurface">@color/palette_paper_surface</item><item name="colorOnSurface">@color/palette_paper_primary</item><item name="colorSurfaceVariant">@color/palette_paper_elevated</item><item name="colorOnSurfaceVariant">@color/palette_paper_secondary</item><item name="android:colorBackground">@color/palette_paper_background</item><item name="colorOnBackground">@color/palette_paper_primary</item><item name="android:statusBarColor">@android:color/transparent</item><item name="android:navigationBarColor">@color/palette_paper_background</item><item name="android:windowLightStatusBar">true</item><item name="android:windowLightNavigationBar">true</item><item name="android:fontFamily">@font/manrope</item><item name="chipStyle">@style/FilterChip</item><item name="chipGroupStyle">@style/FilterChipGroup</item>
+    </style>
+
+    <style name="Theme.Lorekeeper.Graphite.FullScreenDialog" parent="Theme.Lorekeeper.Graphite">
+        <item name="android:windowIsFloating">false</item><item name="android:windowBackground">?attr/lorekeeperBackground</item><item name="android:statusBarColor">?attr/lorekeeperBackground</item><item name="android:navigationBarColor">?attr/lorekeeperBackground</item>
+    </style>
+    <style name="Theme.Lorekeeper.Midnight.FullScreenDialog" parent="Theme.Lorekeeper.Midnight"><item name="android:windowIsFloating">false</item><item name="android:windowBackground">?attr/lorekeeperBackground</item><item name="android:statusBarColor">?attr/lorekeeperBackground</item><item name="android:navigationBarColor">?attr/lorekeeperBackground</item></style>
+    <style name="Theme.Lorekeeper.Forest.FullScreenDialog" parent="Theme.Lorekeeper.Forest"><item name="android:windowIsFloating">false</item><item name="android:windowBackground">?attr/lorekeeperBackground</item><item name="android:statusBarColor">?attr/lorekeeperBackground</item><item name="android:navigationBarColor">?attr/lorekeeperBackground</item></style>
+    <style name="Theme.Lorekeeper.Obsidian.FullScreenDialog" parent="Theme.Lorekeeper.Obsidian"><item name="android:windowIsFloating">false</item><item name="android:windowBackground">?attr/lorekeeperBackground</item><item name="android:statusBarColor">?attr/lorekeeperBackground</item><item name="android:navigationBarColor">?attr/lorekeeperBackground</item></style>
+    <style name="Theme.Lorekeeper.Slate.FullScreenDialog" parent="Theme.Lorekeeper.Slate"><item name="android:windowIsFloating">false</item><item name="android:windowBackground">?attr/lorekeeperBackground</item><item name="android:statusBarColor">?attr/lorekeeperBackground</item><item name="android:navigationBarColor">?attr/lorekeeperBackground</item></style>
+    <style name="Theme.Lorekeeper.Paper.FullScreenDialog" parent="Theme.Lorekeeper.Paper"><item name="android:windowIsFloating">false</item><item name="android:windowBackground">?attr/lorekeeperBackground</item><item name="android:statusBarColor">?attr/lorekeeperBackground</item><item name="android:navigationBarColor">?attr/lorekeeperBackground</item></style>
+
+    <style name="TextAppearance.Title" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textColor">?attr/lorekeeperPrimaryText</item>
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:fontWeight">600</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+
+    <style name="TextAppearance.Body1" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textColor">?attr/lorekeeperPrimaryText</item>
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:fontWeight">500</item>
+    </style>
+
+    <style name="TextAppearance.Body2" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">?attr/lorekeeperSecondaryText</item>
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:fontWeight">400</item>
+    </style>
+
+    <style name="TextAppearance.Button" parent="Widget.AppCompat.Button">
+        <item name="android:textColor">?attr/lorekeeperAccent</item>
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:fontWeight">600</item>
+    </style>
+
+    <style name="TextAppearance.Chronicle.LinkButton" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textColor">?attr/lorekeeperAccent</item>
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:fontWeight">600</item>
+    </style>
+
+    <!-- Semantic C1 typography roles. Sizes remain scalable sp values. -->
+    <style name="TextAppearance.Chronicle.ScreenTitle" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:fontWeight">600</item>
+        <item name="android:textColor">?attr/lorekeeperPrimaryText</item>
+    </style>
+
+    <style name="TextAppearance.Chronicle.SectionTitle" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:fontWeight">600</item>
+        <item name="android:textColor">?attr/lorekeeperPrimaryText</item>
+    </style>
+
+    <style name="TextAppearance.Chronicle.BookTitle" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:fontWeight">500</item>
+        <item name="android:textColor">?attr/lorekeeperPrimaryText</item>
+    </style>
+
+    <style name="TextAppearance.Chronicle.Metadata" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:fontWeight">400</item>
+        <item name="android:textColor">?attr/lorekeeperSecondaryText</item>
+    </style>
+
+    <style name="TextAppearance.Chronicle.Label" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:fontWeight">500</item>
+        <item name="android:textColor">?attr/lorekeeperPrimaryText</item>
+    </style>
+
+    <style name="TextAppearance.Chronicle.Status" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:fontWeight">500</item>
+        <item name="android:textColor">?attr/lorekeeperPrimaryText</item>
+    </style>
+
+    <style name="TextAppearance.Chronicle.ModalTitle" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:fontWeight">700</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="TextAppearance.Chronicle.ModalBody" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="Theme.Chronicle.Modal" parent="Theme.Material3.DayNight.Dialog">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.60</item>
+    </style>
+
+    <style name="FilterChipGroup" parent="Widget.Material3.ChipGroup">
+        <item name="chipGroupStyle">@style/FilterChip</item>
+        <item name="singleSelection">true</item>
+        <item name="selectionRequired">true</item>
+        <item name="chipSpacingHorizontal">@dimen/margin_small</item>
+        <item name="chipSpacingVertical">@dimen/margin_small</item>
+    </style>
+
+    <style name="FilterChip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipStartPadding">@dimen/margin_small</item>
+        <item name="chipEndPadding">@dimen/margin_small</item>
+        <item name="chipBackgroundColor">@color/chip_background_color</item>
+        <item name="chipIconEnabled">false</item>
+        <item name="android:textColor">?attr/lorekeeperPrimaryText</item>
+        <item name="chipMinHeight">36dp</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="TextAppearance.SectionHeader" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">?attr/lorekeeperSecondaryText</item>
+    </style>
+
+    <style name="TextAppearance.Subtitle.Settings" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:textColor">?attr/lorekeeperAccent</item>
+        <item name="fontFamily">@font/manrope</item>
+        <item name="android:textAllCaps">true</item>
+    </style>
+
+    <style name="TextAppearance.RoundedRectInput" parent="Widget.AppCompat.EditText">
+        <item name="android:paddingLeft">@dimen/rounded_input_padding_horizontal</item>
+        <item name="android:paddingRight">@dimen/rounded_input_padding_horizontal</item>
+        <item name="android:paddingTop">@dimen/rounded_input_padding_vertical</item>
+        <item name="android:paddingBottom">@dimen/rounded_input_padding_vertical</item>
+        <item name="android:background">@drawable/rounded_rect_form</item>
+        <item name="android:minEms">15</item>
+    </style>
+
+    <style name="TextAppearance.SleepTimerCountdown" parent="TextAppearance.Title">
+        <item name="android:textSize">32sp</item>
+    </style>
+
+    <!-- Searchbar style courtesy of: https://stackoverflow.com/questions/30369246/implementing-searchview-as-per-the-material-design-guidelines -->
+    <style name="SearchViewTheme" parent="Widget.AppCompat.SearchView.ActionBar">
+        <item name="layout">@layout/toolbar_search_view</item>
+        <item name="colorControlNormal">?attr/lorekeeperPrimaryText</item>
+        <item name="colorControlHighlight">?attr/lorekeeperDivider</item>
+        <item name="android:maxWidth">9999dp</item>
+    </style>
+
+    <style name="ToolbarTheme" parent="ThemeOverlay.AppCompat.Dark.ActionBar">
+        <item name="background">?attr/lorekeeperSurface</item>
+        <item name="android:background">?attr/lorekeeperSurface</item>
+        <item name="fontWeight">400</item>
+        <item name="fontFamily">@font/manrope</item>
+        <item name="searchViewStyle">@style/SearchViewTheme</item>
+    </style>
+
+    <!-- Progress Slider -->
+    <style name="ProgressSliderTooltip" parent="Widget.Material3.Tooltip">
+        <item name="backgroundTint">?attr/lorekeeperAccent</item>
+        <item name="android:textAppearance">@style/ProgressSliderTextAppearance</item>
+
+        <item name="android:background">?attr/lorekeeperAccent</item>
+        <item name="fontWeight">400</item>
+        <item name="fontFamily">@font/manrope</item>
+        <item name="android:textColor">?attr/lorekeeperOnAccent</item>
+        <item name="colorOnPrimary">?attr/lorekeeperOnAccent</item>
+    </style>
+
+    <style name="ProgressSliderTextAppearance" parent="@style/TextAppearance.Material3.BodySmall">
+        <item name="android:textColor">?attr/lorekeeperOnAccent</item>
+        <item name="fontFamily">@font/manrope</item>
+        <item name="fontWeight">600</item>
+    </style>
+
+    <!-- Bottom Navigation -->
+    <style name="Widget.BottomNavigationView" parent="Widget.Material3.BottomNavigationView">
+        <item name="backgroundTint">?attr/lorekeeperBackground</item>
+        <item name="itemIconTint">@color/chip_background_color</item>
+        <item name="itemTextColor">@color/chip_background_color</item>
+        <item name="labelVisibilityMode">labeled</item>
+        <item name="itemIconSize">24dp</item>
+        <item name="itemPaddingTop">8dp</item>
+        <item name="itemPaddingBottom">12dp</item>
+        <item name="android:minHeight">80dp</item>
+        <item name="fontFamily">@font/manrope</item>
+    </style>
+
+</resources>

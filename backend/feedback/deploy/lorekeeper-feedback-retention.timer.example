@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Lorekeeper feedback retention cleanup daily
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=30m
+Unit=lorekeeper-feedback-retention.service
+
+[Install]
+WantedBy=timers.target

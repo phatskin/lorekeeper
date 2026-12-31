@@ -1,0 +1,283 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "c446956496fa163c3d0f540e8262b7fe",
+    "entities": [
+      {
+        "tableName": "progress_sync_state",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`syncKey` TEXT NOT NULL, `serverId` TEXT NOT NULL, `accountId` TEXT NOT NULL, `libraryId` TEXT NOT NULL, `bookId` TEXT NOT NULL, `trackId` TEXT NOT NULL, `localPositionMs` INTEGER NOT NULL, `localBookPositionMs` INTEGER NOT NULL, `localActivityAtMs` INTEGER NOT NULL, `intentRevision` INTEGER NOT NULL, `pendingIntentRevision` INTEGER, `pendingPositionMs` INTEGER, `pendingBookPositionMs` INTEGER, `pendingPlaybackState` TEXT, `pendingWriteSource` TEXT, `verifyAfterWrite` INTEGER NOT NULL, `requestState` TEXT NOT NULL, `dispatchedAtMs` INTEGER, `acknowledgedAtMs` INTEGER, `remotePositionMs` INTEGER, `remoteOffsetProvenance` TEXT NOT NULL, `remoteActivityAtMs` INTEGER, `remoteObservedAtMs` INTEGER, `lastVerifiedPositionMs` INTEGER, `lastVerifiedAtMs` INTEGER, `lastVerifiedIntentRevision` INTEGER, `lastAttemptAtMs` INTEGER, `lastSuccessfulVerificationAtMs` INTEGER, `reconciliationStatus` TEXT NOT NULL, `failureCount` INTEGER NOT NULL, `recoveryCount` INTEGER NOT NULL, `updatedAtMs` INTEGER NOT NULL, PRIMARY KEY(`syncKey`))",
+        "fields": [
+          {
+            "fieldPath": "syncKey",
+            "columnName": "syncKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "serverId",
+            "columnName": "serverId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "accountId",
+            "columnName": "accountId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "libraryId",
+            "columnName": "libraryId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "bookId",
+            "columnName": "bookId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "trackId",
+            "columnName": "trackId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localPositionMs",
+            "columnName": "localPositionMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localBookPositionMs",
+            "columnName": "localBookPositionMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localActivityAtMs",
+            "columnName": "localActivityAtMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "intentRevision",
+            "columnName": "intentRevision",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pendingIntentRevision",
+            "columnName": "pendingIntentRevision",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "pendingPositionMs",
+            "columnName": "pendingPositionMs",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "pendingBookPositionMs",
+            "columnName": "pendingBookPositionMs",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "pendingPlaybackState",
+            "columnName": "pendingPlaybackState",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "pendingWriteSource",
+            "columnName": "pendingWriteSource",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "verifyAfterWrite",
+            "columnName": "verifyAfterWrite",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "requestState",
+            "columnName": "requestState",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dispatchedAtMs",
+            "columnName": "dispatchedAtMs",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "acknowledgedAtMs",
+            "columnName": "acknowledgedAtMs",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "remotePositionMs",
+            "columnName": "remotePositionMs",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "remoteOffsetProvenance",
+            "columnName": "remoteOffsetProvenance",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "remoteActivityAtMs",
+            "columnName": "remoteActivityAtMs",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "remoteObservedAtMs",
+            "columnName": "remoteObservedAtMs",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "lastVerifiedPositionMs",
+            "columnName": "lastVerifiedPositionMs",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "lastVerifiedAtMs",
+            "columnName": "lastVerifiedAtMs",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "lastVerifiedIntentRevision",
+            "columnName": "lastVerifiedIntentRevision",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "lastAttemptAtMs",
+            "columnName": "lastAttemptAtMs",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "lastSuccessfulVerificationAtMs",
+            "columnName": "lastSuccessfulVerificationAtMs",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "reconciliationStatus",
+            "columnName": "reconciliationStatus",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "failureCount",
+            "columnName": "failureCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "recoveryCount",
+            "columnName": "recoveryCount",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAtMs",
+            "columnName": "updatedAtMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "syncKey"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_progress_sync_state_serverId_accountId_libraryId_trackId",
+            "unique": true,
+            "columnNames": [
+              "serverId",
+              "accountId",
+              "libraryId",
+              "trackId"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_progress_sync_state_serverId_accountId_libraryId_trackId` ON `${TABLE_NAME}` (`serverId`, `accountId`, `libraryId`, `trackId`)"
+          },
+          {
+            "name": "index_progress_sync_state_requestState",
+            "unique": false,
+            "columnNames": [
+              "requestState"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_progress_sync_state_requestState` ON `${TABLE_NAME}` (`requestState`)"
+          }
+        ]
+      },
+      {
+        "tableName": "progress_conflict_ledger",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`identity` TEXT NOT NULL, `remotePositionMs` INTEGER NOT NULL, `remoteUpdatedAtMs` INTEGER, `fingerprint` TEXT NOT NULL, `choice` TEXT NOT NULL, `resolvedAtMs` INTEGER NOT NULL, PRIMARY KEY(`identity`))",
+        "fields": [
+          {
+            "fieldPath": "identity",
+            "columnName": "identity",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "remotePositionMs",
+            "columnName": "remotePositionMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "remoteUpdatedAtMs",
+            "columnName": "remoteUpdatedAtMs",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "fingerprint",
+            "columnName": "fingerprint",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "choice",
+            "columnName": "choice",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "resolvedAtMs",
+            "columnName": "resolvedAtMs",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "identity"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_progress_conflict_ledger_identity",
+            "unique": true,
+            "columnNames": [
+              "identity"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_progress_conflict_ledger_identity` ON `${TABLE_NAME}` (`identity`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'c446956496fa163c3d0f540e8262b7fe')"
+    ]
+  }
+}

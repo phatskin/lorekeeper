@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="menu_mark_audio_stutter" type="id" />
+    <item name="menu_share_audio_stutter_reports" type="id" />
+    <item name="menu_report_bug" type="id" />
+    <item name="artwork_request_key" type="id" />
+    <item name="artwork_request_in_flight" type="id" />
+</resources>

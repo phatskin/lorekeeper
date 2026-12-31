@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Background color matching title bar -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/lorekeeperSurface" />
+        </shape>
+    </item>
+    
+    <!-- Subtle surface separation; the mini-player should not read as a framed card. -->
+    <item android:top="0dp">
+        <shape android:shape="rectangle">
+            <stroke android:width="1dp" android:color="?attr/lorekeeperDivider" />
+            <solid android:color="@android:color/transparent" />
+        </shape>
+    </item>
+</layer-list>

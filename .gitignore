@@ -1,0 +1,76 @@
+# build artifacts
+*.dex
+*.class
+
+# generated files
+build/
+**/build/
+tmp/
+captures/
+bin/
+gen/
+target/
+app/freeAsInBeer
+app/googlePlay
+app/release
+plans/
+**/node_modules/
+generated_images/
+.codex-attachments/
+*.apk
+*.aab
+*.zip
+*.log
+diagnostic_exports/
+feedback/diagnostic_exports/
+feedback/attachments/
+test-results/
+screenshots/
+reports/
+
+# Beta distribution output (release notes and installation instructions are tracked separately)
+distribution/beta/*.apk
+distribution/beta/*.sha256
+distribution/beta/*.json
+
+# android studio files
+.idea/
+*.iml
+
+# local config files
+.gradle
+local.properties
+build.xml
+*.local
+*.secret
+*.credentials
+
+# keystore and signing files
+*.keystore
+*.jks
+keystore.properties
+keystore-base64.txt
+
+# play store credentials
+play-store-credentials.json
+play-credentials.json
+google-services.json
+
+# etc
+.externalNativeBuild
+.cxx
+*.swp
+*.un~
+.*.un~
+
+# OS Generated Files
+*~
+._*
+.DS_Store
+.DS_Store?
+.Spotlight-V100
+.Trashes
+Desktop.ini
+ehthumbs.db
+Icon?
+Thumbs.db

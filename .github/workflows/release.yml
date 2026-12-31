@@ -1,0 +1,65 @@
+name: Release source validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch or existing tag to validate
+        required: true
+        type: string
+        default: main
+      feedback_api_base_url:
+        description: Approved public HTTPS Apps Script endpoint
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate release source without signing or publishing
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout requested ref
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+          cache: gradle
+
+      - name: Grant execute permission for Gradle and validation scripts
+        run: chmod +x gradlew scripts/*.sh
+
+      - name: Validate public release metadata and endpoint
+        env:
+          FEEDBACK_API_BASE_URL: ${{ inputs.feedback_api_base_url }}
+        run: |
+          set -euo pipefail
+          [[ "$FEEDBACK_API_BASE_URL" == https://* ]] || {
+            echo "ERROR: feedback endpoint must use HTTPS." >&2
+            exit 1
+          }
+          grep -Fq 'com.phatskin.lorekeeper' app/build.gradle.kts
+          VERSION_CODE="$(sed -n 's/.*versionCode = \([0-9][0-9]*\).*/\1/p' app/build.gradle.kts | head -n 1)"
+          VERSION_NAME="$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -n 1)"
+          [[ "$VERSION_CODE" =~ ^[0-9]+$ && "$VERSION_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.-]+)?$ ]] || {
+            echo "ERROR: invalid release version metadata." >&2
+            exit 1
+          }
+          bash -n scripts/build-beta.sh scripts/verify-distributable-apk.sh
+
+      - name: Run unit tests
+        run: ./gradlew :app:testDebugUnitTest --no-daemon --max-workers=2
+
+      - name: Run lint
+        run: ./gradlew :app:lintDebug --no-daemon --max-workers=2
+
+      - name: Check whitespace
+        run: git diff --check

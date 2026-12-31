@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Debug-only, manually launched typography evaluation; never part of production navigation. -->
+        <activity
+            android:name="local.oss.chronicle.features.debug.TypographyEvaluationActivity"
+            android:exported="true"
+            android:label="@string/typography_evaluation_title" />
+    </application>
+
+</manifest>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@id/menu_mark_audio_stutter"
+        android:title="@string/mark_audio_stutter"
+        app:showAsAction="never" />
+    <item
+        android:id="@id/menu_share_audio_stutter_reports"
+        android:title="@string/share_audio_stutter_reports"
+        app:showAsAction="never" />
+    <item
+        android:id="@id/set_story_completion_point"
+        android:title="@string/set_story_completion_point"
+        app:showAsAction="never" />
+</menu>

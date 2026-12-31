@@ -1,0 +1,17 @@
+<resources>
+    <attr name="lorekeeperBackground" format="color" />
+    <attr name="lorekeeperSurface" format="color" />
+    <attr name="lorekeeperElevatedSurface" format="color" />
+    <attr name="lorekeeperAccent" format="color" />
+    <attr name="lorekeeperAccentPressed" format="color" />
+    <attr name="lorekeeperPrimaryText" format="color" />
+    <attr name="lorekeeperSecondaryText" format="color" />
+    <attr name="lorekeeperMutedText" format="color" />
+    <attr name="lorekeeperOnAccent" format="color" />
+    <attr name="lorekeeperInputSurface" format="color" />
+    <attr name="lorekeeperDivider" format="color" />
+    <attr name="lorekeeperError" format="color" />
+    <attr name="lorekeeperWarning" format="color" />
+    <attr name="lorekeeperSuccess" format="color" />
+    <attr name="lorekeeperScrim" format="color" />
+</resources>

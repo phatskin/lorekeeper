@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lorekeeper Dev</string>
+    <string name="typography_evaluation_title">Typography evaluation</string>
+    <string name="typography_evaluation_subtitle">Debug-only specimen using C1 semantic roles. Android font scaling is intentionally enabled.</string>
+    <string name="typography_role_section">Continue Listening</string>
+    <string name="typography_book_title">The Dungeon Anarchist\'s Cookbook</string>
+    <string name="typography_author">Matt Dinniman</string>
+    <string name="typography_chapter">Chapter 23</string>
+    <string name="typography_remaining">7h 42m remaining</string>
+    <string name="typography_downloading">Downloading</string>
+    <string name="typography_download_progress">426 MB of 684 MB (62%)</string>
+    <string name="typography_offline">Offline</string>
+    <string name="typography_offline_summary">Your downloads are still available</string>
+    <string name="typography_download">Download</string>
+    <string name="typography_play">Play</string>
+    <string name="typography_character_samples">Il1   O0   rn m   cl d   5S   8B</string>
+    <string name="mark_audio_stutter">Mark Audio Stutter</string>
+    <string name="share_audio_stutter_reports">Share Audio Stutter Reports</string>
+</resources>

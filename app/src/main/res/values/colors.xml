@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#2D3043</color>
+    <color name="colorPrimaryDark">#191A2A</color>
+    <color name="colorAccent">#00B8D4</color>
+    <color name="textPrimary">#D8FFFFFF</color>
+    <color name="textSecondary">#9EE3D5EB</color>
+    <color name="textActive">#00B8D4</color>
+    <color name="textActiveSecondary">#9E81E8F7</color>
+    <color name="textError">#FF4444</color>
+    <color name="icon">@color/textPrimary</color>
+    <color name="iconActive">@color/colorAccent</color>
+    <color name="iconDisabled">@color/textSecondary</color>
+    <color name="iconFailed">#FF4444</color>
+    <color name="sleepTimerCountdownOverlayColor">#A8121212</color>
+
+    <!-- For audiobook grid id -->
+    <color name="imagePlaceholderColor">#33B998CC</color>
+    <color name="progressTrackTintColor">#AABBBBBB</color>
+    <color name="progressTintColor">@color/colorAccent</color>
+
+    <!-- For bottom sheet chooser -->
+    <color name="bottomSheetOverlayColor">#44000000</color>
+    <color name="unlistenedIndicator">@color/colorAccent</color>
+    <color name="unlistenedOverlay">#22000000</color>
+
+    <!-- Search bar courtesy of: https://stackoverflow.com/questions/30369246/implementing-searchview-as-per-the-material-design-guidelines -->
+    <color name="material_light_active_icon">#8A000000</color>
+    <color name="material_ripple_light">#1F000000</color>
+
+    <!-- Stage 2C-C1 semantic dark-first design tokens. Legacy aliases above remain for
+         compatibility while touched surfaces migrate incrementally. -->
+    <color name="surface_app">#15171D</color>
+    <color name="surface_raised">#1E222B</color>
+    <color name="surface_elevated">#272D38</color>
+    <color name="surface_input">#232832</color>
+    <color name="content_primary">#F2F0EC</color>
+    <color name="content_secondary">#B9BEC8</color>
+    <color name="content_muted">#8E95A3</color>
+    <color name="content_on_action">#10151C</color>
+    <color name="action_primary">#7D97B8</color>
+    <color name="action_primary_pressed">#95ACCA</color>
+    <color name="action_primary_container">#2B384A</color>
+    <color name="state_pending">#D6A85B</color>
+    <color name="state_success">#7FB695</color>
+    <color name="state_error">#D67B7B</color>
+    <color name="bookmark_red">#E53935</color>
+    <color name="state_offline">#D6A85B</color>
+    <color name="media_download_fill">#B32B384A</color>
+    <color name="media_download_fill_indeterminate">#8C7D97B8</color>
+    <color name="divider_subtle">#2D333E</color>
+</resources>
