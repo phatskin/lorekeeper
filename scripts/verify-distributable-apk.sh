@@ -43,11 +43,23 @@ DEBUGGABLE="$($APKANALYZER manifest debuggable "$APK" | tr '[:upper:]' '[:lower:
 [[ "$DEBUGGABLE" == "false" ]] || { echo "ERROR: distributable APK is debuggable." >&2; exit 1; }
 
 normalize_fingerprint() {
-    printf '%s' "$1" | tr -d ':' | tr '[:lower:]' '[:upper:]'
+    printf '%s' "$1" | tr -d '[:space:]:\r' | tr '[:lower:]' '[:upper:]'
 }
 
-ACTUAL_CERTIFICATE="$("$APKSIGNER" verify --print-certs "$APK" 2>/dev/null | awk -F': ' '/Signer #1 certificate SHA-256 digest:/{print $2; exit}' | tr -d '\r')"
-[[ -n "$ACTUAL_CERTIFICATE" ]] || { echo "ERROR: APK certificate fingerprint could not be read." >&2; exit 1; }
+if ! APKSIGNER_OUTPUT="$("$APKSIGNER" verify --print-certs "$APK" 2>/dev/null)"; then
+    echo "ERROR: apksigner could not inspect the APK certificate." >&2
+    exit 1
+fi
+ACTUAL_CERTIFICATE="$(printf '%s\n' "$APKSIGNER_OUTPUT" | awk -F':' '
+    /Signer #[0-9]+ certificate SHA-256 digest[[:space:]]*:/ {
+        value = $0
+        sub(/^.*SHA-256 digest[[:space:]]*:[[:space:]]*/, "", value)
+        gsub(/[[:space:]]/, "", value)
+        print value
+        exit
+    }
+')"
+[[ -n "$ACTUAL_CERTIFICATE" ]] || { echo "ERROR: apksigner output did not contain a certificate SHA-256 fingerprint." >&2; exit 1; }
 [[ "$(normalize_fingerprint "$ACTUAL_CERTIFICATE")" == "$(normalize_fingerprint "$EXPECTED_CERTIFICATE")" ]] || {
     echo "ERROR: APK certificate does not match the approved fingerprint." >&2
     exit 1

@@ -72,13 +72,32 @@ if [[ ! -x "$APKSIGNER" || -z "$APKANALYZER" || ! -x "$APKANALYZER" || -z "$KEYT
     exit 1
 fi
 
-CERTIFICATE="$("$KEYTOOL" -list -v -keystore "$KEYSTORE_PATH" -alias "$KEY_ALIAS" -storepass:env KEYSTORE_PASSWORD 2>/dev/null | awk -F': ' '/^SHA256:/{print $2; exit}' | tr -d '\r')"
-NORMALIZED_CERTIFICATE="$(printf '%s' "$CERTIFICATE" | tr -d ':' | tr '[:lower:]' '[:upper:]')"
-NORMALIZED_EXPECTED="$(printf '%s' "$EXPECTED_CERTIFICATE" | tr -d ':' | tr '[:lower:]' '[:upper:]')"
-[[ -n "$CERTIFICATE" && "$NORMALIZED_CERTIFICATE" == "$NORMALIZED_EXPECTED" ]] || {
+if ! KEYTOOL_OUTPUT="$(LC_ALL=C LANG=C "$KEYTOOL" -list -v -keystore "$KEYSTORE_PATH" -alias "$KEY_ALIAS" -storepass:env KEYSTORE_PASSWORD 2>/dev/null)"; then
+    echo "ERROR: keytool could not inspect the signing keystore or alias." >&2
+    exit 1
+fi
+CERTIFICATE="$(printf '%s\n' "$KEYTOOL_OUTPUT" | awk -F':' '
+    /^[[:space:]]*SHA256[[:space:]]*:/ {
+        value = $2
+        for (i = 3; i <= NF; i++) value = value ":" $i
+        gsub(/[[:space:]]/, "", value)
+        print value
+        exit
+    }
+')"
+if [[ -z "$CERTIFICATE" ]]; then
+    echo "ERROR: keytool output did not contain a SHA-256 certificate fingerprint." >&2
+    exit 1
+fi
+normalize_fingerprint() {
+    printf '%s' "$1" | tr -d '[:space:]:\r' | tr '[:lower:]' '[:upper:]'
+}
+NORMALIZED_CERTIFICATE="$(normalize_fingerprint "$CERTIFICATE")"
+NORMALIZED_EXPECTED="$(normalize_fingerprint "$EXPECTED_CERTIFICATE")"
+if [[ "$NORMALIZED_CERTIFICATE" != "$NORMALIZED_EXPECTED" ]]; then
     echo "ERROR: keystore certificate does not match the approved Lorekeeper fingerprint." >&2
     exit 1
-}
+fi
 
 BASE_VERSION_CODE="$(sed -n 's/.*versionCode = \([0-9][0-9]*\).*/\1/p' "$APP_DIR/build.gradle.kts" | head -n 1)"
 BASE_VERSION_NAME="$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' "$APP_DIR/build.gradle.kts" | head -n 1)"
