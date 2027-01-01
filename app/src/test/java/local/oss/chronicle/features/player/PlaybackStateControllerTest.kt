@@ -251,6 +251,22 @@ class PlaybackStateControllerTest {
         }
 
     @Test
+    fun `continuous position updates still persist without a quiet period`() =
+        runTest {
+            controller.loadAudiobook(testAudiobook, testTracks, testChapters)
+            advanceUntilIdle()
+
+            repeat(6) { tick ->
+                controller.updatePosition(0, (tick + 1) * 2_000L)
+                advanceTimeBy(1_000L)
+            }
+
+            advanceUntilIdle()
+
+            coVerify(atLeast = 2) { bookRepository.updateProgress(any(), any(), any()) }
+        }
+
+    @Test
     fun `updatePosition skips write if change below threshold`() =
         runTest {
             controller.loadAudiobook(testAudiobook, testTracks, testChapters)

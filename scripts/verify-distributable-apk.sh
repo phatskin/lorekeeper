@@ -67,7 +67,9 @@ ACTUAL_CERTIFICATE="$(printf '%s\n' "$APKSIGNER_OUTPUT" | awk -F':' '
 
 found_endpoint=false
 while IFS= read -r dex; do
-    if unzip -p "$APK" "$dex" | strings | grep -F -q -- "$EXPECTED_ENDPOINT"; then
+    # Do not use grep -q here: with pipefail, early exit sends SIGPIPE to strings and
+    # creates a false negative even when the endpoint is present in the DEX.
+    if unzip -p "$APK" "$dex" | strings | grep -F -- "$EXPECTED_ENDPOINT" >/dev/null; then
         found_endpoint=true
         break
     fi

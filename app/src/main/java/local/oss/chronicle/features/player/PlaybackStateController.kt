@@ -2,6 +2,7 @@ package local.oss.chronicle.features.player
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -116,6 +117,8 @@ class PlaybackStateController
 
         // Debounce mechanism for DB writes
         private var dbWriteJob: Job? = null
+        private var pendingWriteState: PlaybackState? = null
+        private var pendingWriteStartedAtMs: Long = 0L
         private var lastPersistedState: PlaybackState? = null
         private var lastPersistedAtMs: Long = 0L
         private var finalPersistenceJob: Job? = null
@@ -135,6 +138,9 @@ class PlaybackStateController
 
             /** Minimum position change to trigger a DB write in milliseconds */
             const val MIN_POSITION_CHANGE_FOR_PERSIST_MS = 1000L
+
+            /** Hard upper bound for retaining a changed position only in memory. */
+            const val DB_WRITE_MAX_INTERVAL_MS = 15_000L
 
             private const val TAG = "PlaybackStateController"
 
@@ -279,6 +285,8 @@ class PlaybackStateController
                 publish(PlaybackState.EMPTY)
                 lastPersistedState = null
                 dbWriteJob?.cancel()
+                pendingWriteState = null
+                pendingWriteStartedAtMs = 0L
             }
 
         /**
@@ -345,6 +353,8 @@ class PlaybackStateController
                         publish(PlaybackState.EMPTY)
                         lastPersistedState = null
                         dbWriteJob?.cancel()
+                        pendingWriteState = null
+                        pendingWriteStartedAtMs = 0L
                         Timber.i("[PlaybackLifecycle] FINAL_SNAPSHOT_CLEARED source=$source")
                     }
                 }
@@ -506,9 +516,6 @@ class PlaybackStateController
         // ========================
 
         private fun scheduleDatabaseWrite(state: PlaybackState) {
-            // Cancel any pending write
-            dbWriteJob?.cancel()
-
             // Check if write is needed
             val lastPersisted = lastPersistedState
             if (lastPersisted != null &&
@@ -517,11 +524,45 @@ class PlaybackStateController
                 return
             }
 
-            // Schedule debounced write
+            // Coalesce updates without repeatedly moving the write deadline. The old
+            // implementation cancelled and restarted this delay on every playback tick, so a
+            // continuously playing audiobook could remain dirty indefinitely.
+            pendingWriteState = state
+            if (dbWriteJob?.isActive == true) return
+
+            pendingWriteStartedAtMs = System.currentTimeMillis()
             dbWriteJob =
                 scope.launch {
-                    delay(DB_WRITE_DEBOUNCE_MS)
-                    persistStateToDatabase(state, force = false)
+                    try {
+                        delay(DB_WRITE_DEBOUNCE_MS)
+                        while (true) {
+                            val snapshot = pendingWriteState ?: break
+                            pendingWriteState = null
+                            val persisted =
+                                try {
+                                    persistStateToDatabaseNow(snapshot)
+                                } catch (error: Exception) {
+                                    if (error is CancellationException) throw error
+                                    Timber.e(error, "$TAG: Failed to persist coalesced state")
+                                    false
+                                }
+                            if (!persisted) {
+                                // Keep the newest failed snapshot available for a later lifecycle
+                                // boundary or playback tick instead of permanently losing it.
+                                if (pendingWriteState == null) pendingWriteState = snapshot
+                                break
+                            }
+
+                            if (pendingWriteState == null) break
+                            val elapsed = System.currentTimeMillis() - pendingWriteStartedAtMs
+                            val remainingBound =
+                                (DB_WRITE_MAX_INTERVAL_MS - elapsed).coerceAtLeast(0L)
+                            delay(minOf(DB_WRITE_DEBOUNCE_MS, remainingBound))
+                        }
+                    } finally {
+                        pendingWriteStartedAtMs = 0L
+                        dbWriteJob = null
+                    }
                 }
         }
 

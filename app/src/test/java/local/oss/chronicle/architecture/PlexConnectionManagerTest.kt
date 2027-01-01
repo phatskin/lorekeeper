@@ -124,6 +124,25 @@ class PlexConnectionManagerTest {
         assertThat(manager.state.value).isInstanceOf(PlexConnectionState.Connected::class.java)
     }
 
+    @Test fun `repeated live requests on the same route do not republish connection state`() = runTest {
+        manager.recordLiveRequestSuccess(
+            serverId = server.serverId,
+            libraryId = "plex:library:1",
+            serverUrl = wan.uri,
+            checkedAtMs = 100L,
+        )
+        val firstPublishedState = manager.state.value
+
+        manager.recordLiveRequestSuccess(
+            serverId = server.serverId,
+            libraryId = "plex:library:2",
+            serverUrl = wan.uri,
+            checkedAtMs = 200L,
+        )
+
+        assertThat(manager.state.value).isSameInstanceAs(firstPublishedState)
+    }
+
     @Test fun `truly no candidates fails explicitly`() = runTest {
         selectedServer.value = server.copy(candidates = emptyList())
         val result = manager.connect(PlexConnectionRequestReason.STARTUP)

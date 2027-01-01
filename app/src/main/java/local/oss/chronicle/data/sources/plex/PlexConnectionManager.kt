@@ -581,12 +581,20 @@ class PlexConnectionManagerImpl
             invalidated.remove(RouteKey(serverId, libraryId))
             invalidated.remove(RouteKey(serverId, null))
             failedAttempts.keys.removeIf { it.serverId == serverId }
-            setState(PlexConnectionState.Connected(snapshot), evidence = "LIVE_REQUEST")
-            FeedbackDiagnosticsRegistry.record(
-                "PLEX_CONNECTION",
-                "CONNECTION_RECOVERED",
-                mapOf("evidence" to "LIVE_REQUEST"),
-            )
+            // A successful request is route evidence, not necessarily a connection-state
+            // transition. Publishing a new Connected snapshot for every request changes
+            // checkedAtMs, which makes MediaPlayerService treat normal Plex traffic as a
+            // server change and replay the current audiobook.
+            val previous = _state.value
+            val samePublishedRoute =
+                previous is PlexConnectionState.Connected &&
+                    previous.connection.serverId == snapshot.serverId &&
+                    previous.connection.serverUrl == snapshot.serverUrl &&
+                    previous.connection.candidateType == snapshot.candidateType &&
+                    previous.connection.candidateAvailability == snapshot.candidateAvailability
+            if (!samePublishedRoute) {
+                setState(PlexConnectionState.Connected(snapshot), evidence = "LIVE_REQUEST")
+            }
         }
 
         override fun markNetworkUnavailable() {

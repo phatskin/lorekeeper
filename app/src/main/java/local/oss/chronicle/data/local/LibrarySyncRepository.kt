@@ -5,6 +5,7 @@ import android.widget.Toast.LENGTH_LONG
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -84,10 +85,13 @@ class LibrarySyncRepository
                         libraryRepository.updateItemCount(library.id, bookCount)
                         Timber.d("Updated item count to $bookCount for library ${library.name}")
                     }
-                } catch (e: Throwable) {
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
                     val msg = "Failed to refresh data: ${e.message}"
                     Timber.e(e, "Library sync failed")
-                    Toast.makeText(Injector.get().applicationContext(), msg, LENGTH_LONG).show()
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(Injector.get().applicationContext(), msg, LENGTH_LONG).show()
+                    }
                 } finally {
                     withContext(Dispatchers.Main) {
                         _isRefreshing.value = false

@@ -672,8 +672,6 @@ class MediaPlayerService :
             if (lastRetainedLocalTrackId != currentTrackId) {
                 Timber.i("[PlaybackSource] LOCAL_SOURCE_RETAINED reason=network_change track=$currentTrackId")
                 lastRetainedLocalTrackId = currentTrackId
-            } else {
-                Timber.v("[PlaybackSource] LOCAL_SOURCE_RETAINED_DUPLICATE_SUPPRESSED track=$currentTrackId")
             }
             return
         }
