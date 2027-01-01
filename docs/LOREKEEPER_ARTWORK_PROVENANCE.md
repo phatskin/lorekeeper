@@ -1,8 +1,9 @@
 # Lorekeeper artwork provenance
 
 This note distinguishes project-created Lorekeeper branding from inherited
-Chronicle material. It records provenance for publication review; it does not
-make a claim of exclusive copyright ownership or grant a final licence.
+Chronicle material. It records provenance and the owner's redistribution
+permission for publication review; it does not make a claim of exclusive
+copyright ownership.
 
 ## Lorekeeper branding
 
@@ -28,8 +29,24 @@ variants are Lorekeeper derivatives, not Chronicle launcher graphics.
 
 The website uses corresponding Lorekeeper files under
 `/Users/rhys/Desktop/Projects/Lorekeeper Website/assets/brand/`. Their origin
-is the same project-created mark. Owner approval of the final redistribution
-permission and licence remains required before publication.
+is the same project-created mark.
+
+## Owner redistribution approval
+
+On 2027-01-01, the Lorekeeper owner approved redistribution of the Lorekeeper
+headphones/books/crescent-moon/stars artwork as part of:
+
+- the Lorekeeper Android application;
+- the Lorekeeper public source repository; and
+- the official Lorekeeper website.
+
+This approval covers the Lorekeeper-specific artwork and its Android-derived
+launcher, adaptive, monochrome, splash and website variants listed above. It
+permits reproduction, necessary format conversion and distribution in those
+official Lorekeeper materials. It does not grant rights to inherited Chronicle
+artwork, logos, screenshots or other proprietary Chronicle assets, and it does
+not claim exclusive copyright ownership or grant a general third-party
+sublicence beyond the approved Lorekeeper materials.
 
 ## Inherited Chronicle material
 
@@ -42,6 +59,7 @@ obtained.
 ## Publication status
 
 This provenance record is factual project documentation, not a legal opinion.
-Before publication, the owner must approve the licence/permission applied to
-the Lorekeeper mark and confirm that no remaining source or website asset is
-being presented as Chronicle branding.
+The owner redistribution approval above satisfies the project-level approval
+required for the Lorekeeper mark. All remaining source and website assets must
+still be kept distinct from Chronicle branding and remain subject to their
+applicable licences or restrictions.
