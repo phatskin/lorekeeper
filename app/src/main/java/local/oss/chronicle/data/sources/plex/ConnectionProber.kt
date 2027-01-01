@@ -6,6 +6,7 @@ import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withTimeoutOrNull
 import local.oss.chronicle.architecture.MigrationBaselineCounters
 import local.oss.chronicle.data.sources.plex.model.Connection
+import local.oss.chronicle.features.feedback.FeedbackDiagnosticsRegistry
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Provider
@@ -43,6 +44,13 @@ open class ConnectionProber
             const val RELAY_TIER_TIMEOUT_MS: Long = 4_000L
         }
 
+        private data class CandidateOutcome(
+            val routeType: String,
+            val phase: String,
+            val status: String,
+            val durationMs: Long,
+        )
+
         /**
          * Tier-aware probe via `/identity`. Returns the URI of the first connection in the
          * highest-priority reachable tier, or `null` if every candidate fails within
@@ -77,6 +85,7 @@ open class ConnectionProber
             val plexMediaService = plexMediaServiceProvider.get()
             val attemptId = PlexConnectionDiagnostics.nextAttemptId()
             val attemptStartedAt = System.currentTimeMillis()
+            val outcomes = java.util.Collections.synchronizedList(mutableListOf<CandidateOutcome>())
             Timber.i(
                 "[PlexConnect] ATTEMPT_START attempt=$attemptId reason=$reason " +
                     "candidateCount=${connections.size}",
@@ -99,7 +108,7 @@ open class ConnectionProber
                         }
                     val winner =
                         withTimeoutOrNull(tierBudget) {
-                            raceTier(tierConnections, plexMediaService, tierName, attemptId)
+                            raceTier(tierConnections, plexMediaService, tierName, attemptId, outcomes)
                         }
                     if (winner != null) {
                         if (tier == Connection.PRIORITY_RELAY) {
@@ -126,6 +135,24 @@ open class ConnectionProber
                         "selected=RESOLVED totalMs=${System.currentTimeMillis() - attemptStartedAt}",
                 )
             }
+            val phaseCounts = outcomes.groupingBy { it.phase }.eachCount()
+            val routeCounts = outcomes.groupingBy { it.routeType }.eachCount()
+            val statusCounts = outcomes.groupingBy { it.status }.eachCount()
+            FeedbackDiagnosticsRegistry.record(
+                "PLEX_CONNECTION",
+                "PROBE_SUMMARY",
+                mapOf(
+                    "reason" to reason,
+                    "candidate_count" to connections.size.toString(),
+                    "route_types" to routeCounts.entries.joinToString(",") { "${it.key}:${it.value}" },
+                    "failure_phases" to phaseCounts.entries.joinToString(",") { "${it.key}:${it.value}" },
+                    "http_statuses" to statusCounts.entries.joinToString(",") { "${it.key}:${it.value}" },
+                    "candidate_results" to outcomes.joinToString(";") {
+                        "${it.routeType}|${it.phase}|${it.status}|${it.durationMs}"
+                    },
+                    "duration_ms" to (System.currentTimeMillis() - attemptStartedAt).toString(),
+                ),
+            )
             return result
         }
 
@@ -138,6 +165,7 @@ open class ConnectionProber
             plexMediaService: PlexMediaService,
             tierName: String,
             attemptId: Long,
+            outcomes: MutableList<CandidateOutcome>,
         ): String? =
             coroutineScope {
                 Timber.d("[ConnectionProber] TIER_START tier=$tierName candidates=${tierConnections.size}")
@@ -162,6 +190,12 @@ open class ConnectionProber
                                     "attempt=$attemptId candidate=$candidate",
                             )
                             if (response.isSuccessful) {
+                                outcomes += CandidateOutcome(
+                                    candidate,
+                                    "HTTP_SUCCESS",
+                                    response.code().toString(),
+                                    duration,
+                                )
                                 Timber.d("[PlexConnect] AUTH_RESULT success=true reason=IDENTITY_RESPONSE")
                                 Timber.i(
                                     "[PlexConnect] CANDIDATE_SUCCESS attempt=$attemptId candidate=$candidate totalMs=$duration",
@@ -170,6 +204,12 @@ open class ConnectionProber
                                 conn.uri
                             } else {
                                 val failure = "HTTP_${response.code()}"
+                                outcomes += CandidateOutcome(
+                                    candidate,
+                                    "HTTP_FAILED",
+                                    response.code().toString(),
+                                    duration,
+                                )
                                 Timber.d("[PlexConnect] AUTH_RESULT success=false reason=$failure")
                                 Timber.w(
                                     "[PlexConnect] CANDIDATE_FAILED attempt=$attemptId candidate=$candidate " +
@@ -183,6 +223,7 @@ open class ConnectionProber
                         } catch (t: Throwable) {
                             val duration = System.currentTimeMillis() - startedAt
                             val phase = PlexConnectionDiagnostics.failurePhase(t)
+                            outcomes += CandidateOutcome(candidate, phase, "NONE", duration)
                             Timber.w(
                                 "[PlexConnect] CANDIDATE_FAILED attempt=$attemptId candidate=$candidate " +
                                     "phase=$phase error=${PlexConnectionDiagnostics.failureReason(t)} totalMs=$duration",

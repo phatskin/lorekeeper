@@ -2,6 +2,7 @@ package local.oss.chronicle.features.login
 
 import androidx.lifecycle.*
 import androidx.lifecycle.Observer
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.InternalCoroutinesApi
 import kotlinx.coroutines.launch
 import local.oss.chronicle.data.model.LoadingStatus
@@ -10,6 +11,7 @@ import local.oss.chronicle.data.sources.plex.PlexConfig
 import local.oss.chronicle.data.sources.plex.OnboardingDiagnostics
 import local.oss.chronicle.data.sources.plex.PlexPrefsRepo
 import local.oss.chronicle.data.sources.plex.ScopedPlexServiceFactory
+import local.oss.chronicle.features.feedback.FeedbackDiagnosticsRegistry
 import local.oss.chronicle.architecture.PlexConnectionRequestReason
 import local.oss.chronicle.architecture.PlexRequestContextProvider
 import local.oss.chronicle.architecture.PlexRequestContextResult
@@ -120,7 +122,28 @@ class ChooseLibraryViewModel
                         reason = PlexConnectionRequestReason.SERVER_DISCOVERY,
                     )) {
                         is PlexRequestContextResult.Success -> result.context
-                        is PlexRequestContextResult.Failure -> error(result.message)
+                        is PlexRequestContextResult.Failure -> {
+                            val message = when (result.reason) {
+                                local.oss.chronicle.architecture.PlexRequestFailureReason.NO_AUTHENTICATED_ACCOUNT,
+                                -> "Plex authentication is unavailable. Please sign in again."
+                                local.oss.chronicle.architecture.PlexRequestFailureReason.OFFLINE,
+                                local.oss.chronicle.architecture.PlexRequestFailureReason.SERVER_UNAVAILABLE,
+                                local.oss.chronicle.architecture.PlexRequestFailureReason.CONNECTION_FAILED,
+                                -> "Plex server is unavailable. Check the connection and retry."
+                                local.oss.chronicle.architecture.PlexRequestFailureReason.SERVER_MISMATCH,
+                                local.oss.chronicle.architecture.PlexRequestFailureReason.CREDENTIAL_UNAVAILABLE,
+                                -> "Plex authentication or server access needs attention."
+                            }
+                            _loadingStatus.value = LoadingStatus.ERROR
+                            _userMessage.postEvent(message)
+                            OnboardingDiagnostics.libraryStateError(result.reason.name)
+                            FeedbackDiagnosticsRegistry.record(
+                                "PLEX_CONNECTION",
+                                "LIBRARY_DISCOVERY_FAILED",
+                                mapOf("failure_stage" to result.reason.name),
+                            )
+                            return@launch
+                        }
                     }
                     val libraryContainer = scopedPlexServiceFactory.create(context).retrieveLibraries()
                     val allDirectories = libraryContainer.plexMediaContainer.plexDirectories
@@ -134,12 +157,55 @@ class ChooseLibraryViewModel
                             .map { it.asLibrary() }
                     Timber.i("Libraries fetched from server: ${tempLibraries.size} — $tempLibraries")
                     _libraries.postValue(tempLibraries)
-                    _loadingStatus.value = LoadingStatus.DONE
+                    _loadingStatus.value = if (tempLibraries.isEmpty()) LoadingStatus.EMPTY else LoadingStatus.DONE
+                    if (allDirectories.isEmpty()) {
+                        _userMessage.postEvent("Plex returned no accessible libraries")
+                        FeedbackDiagnosticsRegistry.record(
+                            "PLEX_CONNECTION",
+                            "LIBRARY_DISCOVERY_EMPTY",
+                            mapOf("state" to "NO_ACCESSIBLE_LIBRARIES", "section_count" to "0"),
+                        )
+                    } else if (tempLibraries.isEmpty()) {
+                        _userMessage.postEvent("Plex is reachable, but no supported audiobook libraries were found")
+                        FeedbackDiagnosticsRegistry.record(
+                            "PLEX_CONNECTION",
+                            "LIBRARY_DISCOVERY_EMPTY",
+                            mapOf(
+                                "state" to "NO_SUPPORTED_AUDIOBOOK_LIBRARIES",
+                                "section_count" to allDirectories.size.toString(),
+                            ),
+                        )
+                    } else {
+                        FeedbackDiagnosticsRegistry.record(
+                            "PLEX_CONNECTION",
+                            "LIBRARY_DISCOVERY_SUCCESS",
+                            mapOf(
+                                "state" to "SUPPORTED_LIBRARIES",
+                                "section_count" to allDirectories.size.toString(),
+                                "supported_count" to tempLibraries.size.toString(),
+                            ),
+                        )
+                    }
                     OnboardingDiagnostics.libraryDiscoveryResult(tempLibraries.size)
                 } catch (e: Throwable) {
+                    if (e is CancellationException) throw e
                     Timber.w("Error loading libraries: ${e::class.simpleName}")
-                    _userMessage.postEvent("Unable to load libraries")
+                    val httpStatus = (e as? retrofit2.HttpException)?.code()
+                    val message = when (httpStatus) {
+                        401 -> "Plex authentication was rejected. Please sign in again."
+                        403 -> "Plex denied access to this server or its libraries."
+                        else -> "Plex library discovery failed. Check the connection and retry."
+                    }
+                    _userMessage.postEvent(message)
                     OnboardingDiagnostics.libraryStateError(e::class.simpleName ?: "UNKNOWN")
+                    FeedbackDiagnosticsRegistry.record(
+                        "PLEX_CONNECTION",
+                        "LIBRARY_DISCOVERY_FAILED",
+                        mapOf(
+                            "failure_stage" to if (httpStatus == null) "REQUEST" else "HTTP",
+                            "http_status" to (httpStatus?.toString() ?: "NONE"),
+                        ),
+                    )
                     _loadingStatus.value = LoadingStatus.ERROR
                 }
             }

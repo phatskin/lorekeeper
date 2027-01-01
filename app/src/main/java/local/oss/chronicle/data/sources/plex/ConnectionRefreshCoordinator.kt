@@ -87,23 +87,25 @@ class ConnectionRefreshCoordinator
          */
         @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
         @InternalCoroutinesApi
-        fun start(scope: CoroutineScope) {
+        fun start(
+            scope: CoroutineScope,
+            initialRefresh: Boolean = true,
+        ) {
             if (started) {
                 Timber.d("ConnectionRefreshCoordinator.start() called more than once, ignoring")
                 return
             }
             started = true
 
-            // Startup refresh: if the network is already up when we boot, the user may have
-            // launched on a different network from where they left off — do one refresh up front
-            // rather than waiting for the next transport change.
             val initial = networkMonitor.currentState
             if (initial is NetworkState.Connected) {
-                Timber.d("ConnectionRefreshCoordinator: initial state is Connected, firing startup refresh")
                 lastTriggerState = initial
                 networkUnavailableSinceLastTrigger = false
-                scope.launch {
-                    runRefresh()
+                if (initialRefresh) {
+                    Timber.d("ConnectionRefreshCoordinator: initial state is Connected, firing startup refresh")
+                    scope.launch {
+                        runRefresh()
+                    }
                 }
             }
 

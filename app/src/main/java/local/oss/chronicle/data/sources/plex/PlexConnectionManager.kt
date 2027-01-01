@@ -195,6 +195,12 @@ class PlexConnectionManagerImpl
             return !library.authToken.isNullOrBlank() && uri.isNotBlank()
         }
 
+        override fun hasCachedRoute(libraryId: String): Boolean {
+            if (routes.keys.any { it.libraryId == libraryId && routeFor(it) != null }) return true
+            val selectedServerId = plexServerRepository.selectedServer.value?.serverId ?: return false
+            return routeFor(RouteKey(selectedServerId, libraryId)) != null
+        }
+
         override fun invalidate(libraryId: String?, reason: String) {
             val keys =
                 if (libraryId == null) {
@@ -256,6 +262,14 @@ class PlexConnectionManagerImpl
             val existing = inFlight[attemptKey]
             if (existing != null) {
                 MigrationBaselineCounters.increment(MigrationBaselineCounters.Key.SHARED_CONNECTION_REQUESTS)
+                FeedbackDiagnosticsRegistry.record(
+                    "PLEX_CONNECTION",
+                    "REQUEST_COALESCED",
+                    mapOf(
+                        "reason" to reason.name,
+                        "generation" to attemptKey.networkGeneration.toString(),
+                    ),
+                )
                 Timber.i("[PlexConnection] REQUEST_SHARED attempt=${attemptFor(existing)} reason=$reason")
                 Timber.i(
                     "[PlexConnection] RECOVERY_COALESCED server=${safeServerId(key.serverId)} " +
@@ -269,6 +283,16 @@ class PlexConnectionManagerImpl
                 val ageMs = (clock.nowMs() - failed.failedAtMs).coerceAtLeast(0L)
                 if (!force && ageMs < RECOVERY_BACKOFF_MS) {
                     setState(PlexConnectionState.Failed(failed.reason))
+                    FeedbackDiagnosticsRegistry.record(
+                        "PLEX_CONNECTION",
+                        "RETRY_SUPPRESSED",
+                        mapOf(
+                            "reason" to reason.name,
+                            "age_ms" to ageMs.toString(),
+                            "backoff_ms" to RECOVERY_BACKOFF_MS.toString(),
+                            "generation" to attemptKey.networkGeneration.toString(),
+                        ),
+                    )
                     Timber.i(
                         "[PlexConnection] RECOVERY_SUPPRESSED server=${safeServerId(key.serverId)} " +
                             "generation=${attemptKey.networkGeneration} ageMs=$ageMs backoffMs=$RECOVERY_BACKOFF_MS",
@@ -312,6 +336,14 @@ class PlexConnectionManagerImpl
             if (winner != null) {
                 deferred.cancel()
                 MigrationBaselineCounters.increment(MigrationBaselineCounters.Key.SHARED_CONNECTION_REQUESTS)
+                FeedbackDiagnosticsRegistry.record(
+                    "PLEX_CONNECTION",
+                    "REQUEST_COALESCED",
+                    mapOf(
+                        "reason" to reason.name,
+                        "generation" to attemptKey.networkGeneration.toString(),
+                    ),
+                )
                 Timber.i("[PlexConnection] REQUEST_SHARED attempt=${attemptFor(winner)} reason=$reason")
                 Timber.i(
                     "[PlexConnection] RECOVERY_COALESCED server=${safeServerId(key.serverId)} " +
@@ -344,7 +376,11 @@ class PlexConnectionManagerImpl
             FeedbackDiagnosticsRegistry.record(
                 "PLEX_CONNECTION",
                 "ATTEMPT_STARTED",
-                mapOf("reason" to reason.name, "candidate_count" to ordered.size.toString()),
+                mapOf(
+                    "reason" to reason.name,
+                    "candidate_count" to ordered.size.toString(),
+                    "generation" to attemptNetworkGeneration.toString(),
+                ),
                 correlationRef = "plex_attempt_$attemptId",
             )
             MigrationBaselineCounters.increment(MigrationBaselineCounters.Key.AUTHORITATIVE_CONNECTION_ATTEMPTS)
@@ -362,7 +398,12 @@ class PlexConnectionManagerImpl
                 FeedbackDiagnosticsRegistry.record(
                     "PLEX_CONNECTION",
                     "ATTEMPT_COMPLETED",
-                    mapOf("result" to "FAILED", "failure_class" to PlexConnectionDiagnostics.failureReason(error), "duration_ms" to (clock.nowMs() - startedAtMs).toString()),
+                    mapOf(
+                        "result" to "FAILED",
+                        "failure_class" to PlexConnectionDiagnostics.failureReason(error),
+                        "duration_ms" to (clock.nowMs() - startedAtMs).toString(),
+                        "generation" to attemptNetworkGeneration.toString(),
+                    ),
                     correlationRef = "plex_attempt_$attemptId",
                 )
                 return failure(if (stale) "STALE_NETWORK_ATTEMPT" else "PROBE_FAILED")
@@ -379,7 +420,12 @@ class PlexConnectionManagerImpl
                 FeedbackDiagnosticsRegistry.record(
                     "PLEX_CONNECTION",
                     "ATTEMPT_COMPLETED",
-                    mapOf("result" to "FAILED", "failure_class" to failureReason, "duration_ms" to (clock.nowMs() - startedAtMs).toString()),
+                    mapOf(
+                        "result" to "FAILED",
+                        "failure_class" to failureReason,
+                        "duration_ms" to (clock.nowMs() - startedAtMs).toString(),
+                        "generation" to attemptNetworkGeneration.toString(),
+                    ),
                     correlationRef = "plex_attempt_$attemptId",
                 )
                 return failure(if (stale) "STALE_NETWORK_ATTEMPT" else failureReason)
@@ -409,7 +455,12 @@ class PlexConnectionManagerImpl
             FeedbackDiagnosticsRegistry.record(
                 "PLEX_CONNECTION",
                 "ATTEMPT_COMPLETED",
-                mapOf("result" to "SUCCESS", "evidence" to "FRESH_SERVER_PROBE", "duration_ms" to (clock.nowMs() - startedAtMs).toString()),
+                mapOf(
+                    "result" to "SUCCESS",
+                    "evidence" to "FRESH_SERVER_PROBE",
+                    "duration_ms" to (clock.nowMs() - startedAtMs).toString(),
+                    "generation" to attemptNetworkGeneration.toString(),
+                ),
                 correlationRef = "plex_attempt_$attemptId",
             )
             Timber.i(
@@ -583,7 +634,7 @@ class PlexConnectionManagerImpl
             failedAttempts.keys.removeIf { it.serverId == serverId }
             // A successful request is route evidence, not necessarily a connection-state
             // transition. Publishing a new Connected snapshot for every request changes
-            // checkedAtMs, which makes MediaPlayerService treat normal Plex traffic as a
+            // checkedAtMs, which used to make MediaPlayerService treat normal Plex traffic as a
             // server change and replay the current audiobook.
             val previous = _state.value
             val samePublishedRoute =

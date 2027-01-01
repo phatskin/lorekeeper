@@ -225,6 +225,20 @@ class NetworkChangeRefreshTest {
         }
 
     @Test
+    fun `Application-owned startup can disable coordinator initial refresh`() =
+        runTest(testDispatcher) {
+            networkState.value = NetworkState.Connected(isWifi = true, isCellular = false, isMetered = false)
+
+            coordinator.start(CoroutineScope(testDispatcher), initialRefresh = false)
+            advanceTimeBy(1500)
+            advanceUntilIdle()
+
+            assert(refreshCount == 0) {
+                "The application-owned startup probe must not be duplicated by the coordinator"
+            }
+        }
+
+    @Test
     fun `Refresh uses the connection manager`() =
         runTest(testDispatcher) {
             networkState.value = NetworkState.Connected(isWifi = true, isCellular = false, isMetered = false)

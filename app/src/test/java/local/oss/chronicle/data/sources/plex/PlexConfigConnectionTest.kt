@@ -112,6 +112,25 @@ class PlexConfigConnectionTest {
             assertNull(result)
         }
 
+    @Test
+    fun `artwork does not start a connection probe when no cached route exists`() =
+        runTest {
+            val manager = mockk<PlexConnectionManager>(relaxed = true)
+            every { manager.hasCachedRoute("plex:library:1") } returns false
+            val contextProvider = mockk<PlexRequestContextProvider>(relaxed = true)
+            val config = PlexConfig(
+                plexPrefsRepo,
+                javax.inject.Provider<ScopedPlexServiceFactory> { mockk(relaxed = true) },
+                networkMonitor,
+                manager,
+                javax.inject.Provider { contextProvider },
+                mockk<LibraryRepository>(relaxed = true),
+            )
+
+            assertNull(config.makeThumbUriForLibrary("/library/metadata/1/thumb", "plex:library:1"))
+            coVerify(exactly = 0) { contextProvider.getContext(any(), any(), any()) }
+        }
+
     /**
      * Test 2: Successful retry
      * Verify connection succeeds after initial failure

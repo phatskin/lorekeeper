@@ -240,6 +240,9 @@ interface PlexConnectionManager {
 
     suspend fun hasUsableRoute(libraryId: String): Boolean
 
+    /** Read-only in-memory route check used by opportunistic consumers such as artwork. */
+    fun hasCachedRoute(libraryId: String): Boolean = false
+
     /**
      * Records evidence from a successful authenticated Plex API request. This is deliberately
      * separate from route resolution: a cached route is not proof that the server is reachable,

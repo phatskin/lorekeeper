@@ -296,7 +296,9 @@ open class ChronicleApplication : Application() {
             //   - fires a one-shot startup refresh if the network is already up.
             // Touching the unused `connectivityManager` would be wasteful — the coordinator's
             // internal NetworkMonitor registers its own NetworkCallback.
-            connectionRefreshCoordinator.start(applicationScope)
+            // The startup connection below owns the initial probe. The coordinator remains the
+            // sole owner of later network-change recovery, avoiding two startup probe waves.
+            connectionRefreshCoordinator.start(applicationScope, initialRefresh = false)
         } else {
             // network listener for sdk 24 and below (dead code at current minSdk but kept for
             // defensive symmetry — the coordinator is the source of truth for network changes).

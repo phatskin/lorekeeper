@@ -87,6 +87,7 @@ class PlexConfig
             const val MAX_CONNECTION_TIME_MS = 30_000L // 30 seconds total
 
             const val PLACEHOLDER_URL = "http://placeholder.com"
+            private const val ARTWORK_SKIP_DIAGNOSTIC_INTERVAL_MS = 10_000L
         }
 
         /**
@@ -174,6 +175,7 @@ class PlexConfig
             }
         private val artworkRouteInFlight = ConcurrentHashMap<String, Deferred<Uri?>>()
         private val artworkRouteScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        @Volatile private var lastArtworkRouteSkipDiagnosticAt: Long = 0L
 
         enum class ConnectionState {
             CONNECTING,
@@ -344,6 +346,19 @@ class PlexConfig
                     Timber.v("[Artwork] ROUTE_CACHE_HIT library=${libraryId.substringAfterLast(':')}")
                     return it
                 }
+            }
+            if (connectionManager != null && !connectionManager.hasCachedRoute(libraryId)) {
+                val now = System.currentTimeMillis()
+                if (now - lastArtworkRouteSkipDiagnosticAt >= ARTWORK_SKIP_DIAGNOSTIC_INTERVAL_MS) {
+                    lastArtworkRouteSkipDiagnosticAt = now
+                    FeedbackDiagnosticsRegistry.record(
+                        "PLEX_CONNECTION",
+                        "ARTWORK_ROUTE_SUPPRESSED",
+                        mapOf("reason" to "NO_CACHED_ROUTE"),
+                    )
+                }
+                Timber.d("[Artwork] ROUTE_SUPPRESSED reason=NO_CACHED_ROUTE")
+                return null
             }
             artworkRouteInFlight[cacheKey]?.let {
                 Timber.v("[Artwork] ROUTE_SHARED library=${libraryId.substringAfterLast(':')}")
