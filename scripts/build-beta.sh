@@ -29,6 +29,8 @@ fi
 
 KEYSTORE_PATH="${KEYSTORE_FILE:-${HOME}/.config/lorekeeper/lorekeeper-distribution.jks}"
 KEY_ALIAS="${KEY_ALIAS:-lorekeeper-distribution}"
+KEYSTORE_TYPE="${KEYSTORE_TYPE:-PKCS12}"
+export KEYSTORE_FILE="$KEYSTORE_PATH"
 
 prompt_secret() {
     local variable_name="$1"
@@ -47,6 +49,13 @@ prompt_secret() {
 
 prompt_secret KEYSTORE_PASSWORD "Keystore password: "
 prompt_secret KEY_PASSWORD "Key password: "
+
+for required_signing_variable in KEYSTORE_FILE KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD KEYSTORE_TYPE; do
+    if [[ -z "${!required_signing_variable:-}" ]]; then
+        echo "ERROR: $required_signing_variable is required for distributable signing." >&2
+        exit 1
+    fi
+done
 
 if [[ ! -f "$KEYSTORE_PATH" ]]; then
     echo "ERROR: signing keystore does not exist: $KEYSTORE_PATH" >&2
@@ -72,7 +81,9 @@ if [[ ! -x "$APKSIGNER" || -z "$APKANALYZER" || ! -x "$APKANALYZER" || -z "$KEYT
     exit 1
 fi
 
-if ! KEYTOOL_OUTPUT="$(LC_ALL=C LANG=C "$KEYTOOL" -list -v -keystore "$KEYSTORE_PATH" -alias "$KEY_ALIAS" -storepass:env KEYSTORE_PASSWORD 2>/dev/null)"; then
+export KEYSTORE_FILE="$KEYSTORE_PATH"
+export KEY_ALIAS KEYSTORE_TYPE
+if ! KEYTOOL_OUTPUT="$(LC_ALL=C LANG=C "$KEYTOOL" -list -v -keystore "$KEYSTORE_PATH" -storetype "$KEYSTORE_TYPE" -alias "$KEY_ALIAS" -storepass:env KEYSTORE_PASSWORD 2>/dev/null)"; then
     echo "ERROR: keytool could not inspect the signing keystore or alias." >&2
     exit 1
 fi
@@ -121,7 +132,6 @@ fi
 
 echo "Building signed Lorekeeper beta APK (version $BASE_VERSION_NAME, code $BASE_VERSION_CODE)..."
 cd "$PROJECT_ROOT"
-export KEYSTORE_FILE="$KEYSTORE_PATH"
 ./gradlew :app:assembleBeta \
     -PdistributionApplicationId="$PUBLIC_APPLICATION_ID" \
     -PfeedbackApiBaseUrl="$FEEDBACK_API_BASE_URL" \

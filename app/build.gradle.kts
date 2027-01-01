@@ -47,13 +47,15 @@ android {
         create("release") {
             // Owner-side local builds use environment variables supplied by the signing
             // script. GitHub never receives the key, and passwords are never read from files.
-            if (!System.getenv("KEYSTORE_FILE").isNullOrBlank()) {
-                storeFile = file(System.getenv("KEYSTORE_FILE"))
+            val keystorePath = System.getenv("KEYSTORE_FILE")
+            if (!keystorePath.isNullOrBlank()) {
+                storeFile = file(keystorePath)
                 storePassword = System.getenv("KEYSTORE_PASSWORD")
                 keyAlias = System.getenv("KEY_ALIAS")
                 keyPassword = System.getenv("KEY_PASSWORD")
+                storeType = System.getenv("KEYSTORE_TYPE")?.takeIf { it.isNotBlank() } ?: "PKCS12"
             }
-            // The task-graph guard below rejects release-like builds if neither source exists.
+            // The task-graph guard below rejects release-like builds when any value is missing.
         }
     }
 
@@ -180,11 +182,21 @@ android {
                 "Distributable builds require -PdistributionApplicationId=$publicDistributionApplicationId.",
             )
         }
-        if ((betaRequested || releaseRequested) && signingConfigs.getByName("release").storeFile == null) {
-            throw GradleException(
-                "Distributable signing is not configured. Provide KEYSTORE_FILE, KEYSTORE_PASSWORD, " +
-                    "KEY_ALIAS, and KEY_PASSWORD through the owner-side build script.",
-            )
+        if (betaRequested || releaseRequested) {
+            val signingConfig = signingConfigs.getByName("release")
+            val missingSigningProperties = buildList {
+                if (signingConfig.storeFile == null) add("KEYSTORE_FILE")
+                if (signingConfig.storePassword.isNullOrBlank()) add("KEYSTORE_PASSWORD")
+                if (signingConfig.keyAlias.isNullOrBlank()) add("KEY_ALIAS")
+                if (signingConfig.keyPassword.isNullOrBlank()) add("KEY_PASSWORD")
+                if (signingConfig.storeType.isNullOrBlank()) add("KEYSTORE_TYPE")
+            }
+            if (missingSigningProperties.isNotEmpty()) {
+                throw GradleException(
+                    "Distributable signing configuration is incomplete. Missing: " +
+                        missingSigningProperties.joinToString(", "),
+                )
+            }
         }
         if ((betaRequested || releaseRequested) && feedbackApiBaseUrl.isBlank()) {
             throw GradleException(
