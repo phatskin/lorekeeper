@@ -164,10 +164,10 @@ class CollectionsFragment : Fragment() {
             )
 
         binding.swipeToRefresh.setOnRefreshListener {
-            viewModel.refreshData()
+            viewModel.refreshCollections()
         }
 
-        viewModel.isRefreshing.observe(viewLifecycleOwner) {
+        viewModel.isCollectionRefreshing.observe(viewLifecycleOwner) {
             binding.swipeToRefresh.isRefreshing = it
         }
 
@@ -232,7 +232,7 @@ class CollectionsFragment : Fragment() {
     }
 
     private fun openCollectionDetails(collection: Collection) {
-        navigator.showCollectionDetails(collection.id)
+        navigator.showCollectionDetails(collection.id, collection.scopeKey)
     }
 
     private fun openAudiobookDetails(audiobook: Audiobook) {

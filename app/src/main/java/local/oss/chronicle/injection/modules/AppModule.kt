@@ -29,6 +29,8 @@ import local.oss.chronicle.features.player.MediaPlayerService
 import local.oss.chronicle.features.player.MediaServiceConnection
 import local.oss.chronicle.features.player.PlaybackStateController
 import local.oss.chronicle.features.player.ProgressConflictStore
+import local.oss.chronicle.features.update.UpdateTransport
+import local.oss.chronicle.features.update.UrlConnectionUpdateTransport
 import local.oss.chronicle.views.UrlQueryCacheKey
 import local.oss.chronicle.architecture.PlexConnectionManager
 import okhttp3.OkHttpClient
@@ -94,6 +96,10 @@ class AppModule(private val app: Application) {
     @Provides
     @Singleton
     fun providePrefsRepo(prefsImpl: SharedPreferencesPrefsRepo): PrefsRepo = prefsImpl
+
+    @Provides
+    @Singleton
+    fun updateTransport(): UpdateTransport = UrlConnectionUpdateTransport()
 
     @Provides
     @Singleton

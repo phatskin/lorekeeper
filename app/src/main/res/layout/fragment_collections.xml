@@ -70,7 +70,7 @@
                     android:layout_marginBottom="@dimen/margin_normal"
                     android:text="@string/collections_loading"
                     android:textAlignment="center"
-                    android:visibility="@{viewModel.isRefreshing ? View.VISIBLE : View.GONE}" />
+                    android:visibility="@{viewModel.isCollectionRefreshing ? View.VISIBLE : View.GONE}" />
 
                 <TextView
                     android:id="@+id/collections_offline_message"
@@ -79,7 +79,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/collections_offline_empty"
                     android:textAlignment="center"
-                    android:visibility="@{!viewModel.isRefreshing &amp;&amp; !plexConfig.isConnected() ? View.VISIBLE : View.GONE}" />
+                    android:visibility="@{!viewModel.isCollectionRefreshing &amp;&amp; !plexConfig.isConnected() ? View.VISIBLE : View.GONE}" />
 
                 <TextView
                     android:id="@+id/collections_empty_message"
@@ -88,7 +88,23 @@
                     android:layout_height="wrap_content"
                     android:text="@string/no_collections_found"
                     android:textAlignment="center"
-                    android:visibility="@{!viewModel.isRefreshing &amp;&amp; plexConfig.isConnected() ? View.VISIBLE : View.GONE}" />
+                    android:visibility="@{!viewModel.isCollectionRefreshing &amp;&amp; plexConfig.isConnected() &amp;&amp; viewModel.showAuthoritativeEmpty ? View.VISIBLE : View.GONE}" />
+
+                <TextView
+                    style="@style/TextAppearance.Body1"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/collections_sync_failed"
+                    android:textAlignment="center"
+                    android:visibility="@{!viewModel.isCollectionRefreshing &amp;&amp; plexConfig.isConnected() &amp;&amp; viewModel.showCollectionSyncFailure ? View.VISIBLE : View.GONE}" />
+
+                <TextView
+                    style="@style/TextAppearance.Body1"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/collections_not_synced"
+                    android:textAlignment="center"
+                    android:visibility="@{!viewModel.isCollectionRefreshing &amp;&amp; plexConfig.isConnected() &amp;&amp; !viewModel.showAuthoritativeEmpty &amp;&amp; !viewModel.showCollectionSyncFailure ? View.VISIBLE : View.GONE}" />
             </LinearLayout>
 
             <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -111,6 +127,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:orientation="vertical">
+
+                <TextView
+                    style="@style/TextAppearance.Body1"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="@dimen/margin_small"
+                    android:text="@string/collections_partial_sync"
+                    android:visibility="@{viewModel.showPartialResolution ? View.VISIBLE : View.GONE}" />
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/search_results_list"

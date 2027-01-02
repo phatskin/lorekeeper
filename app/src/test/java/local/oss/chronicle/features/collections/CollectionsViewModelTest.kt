@@ -3,23 +3,31 @@ package local.oss.chronicle.features.collections
 import android.content.SharedPreferences
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.Observer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.ObsoleteCoroutinesApi
 import kotlinx.coroutines.newSingleThreadContext
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import local.oss.chronicle.data.local.BookRepository
 import local.oss.chronicle.data.local.CollectionsRepository
+import local.oss.chronicle.data.local.CollectionSyncOutcome
+import local.oss.chronicle.data.local.CollectionSyncStatus
 import local.oss.chronicle.data.local.LibrarySyncRepository
+import local.oss.chronicle.data.local.LibraryRepository
 import local.oss.chronicle.data.local.PrefsRepo
 import local.oss.chronicle.data.model.Audiobook
 import local.oss.chronicle.data.model.Collection
+import local.oss.chronicle.data.model.Library
 import local.oss.chronicle.data.sources.plex.PlexMediaSource
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.notNullValue
 import org.junit.After
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -57,6 +65,8 @@ class CollectionsViewModelTest {
 
     @Mock
     private lateinit var bookRepository: BookRepository
+    @Mock
+    private lateinit var libraryRepository: LibraryRepository
 
     private lateinit var viewModel: CollectionsViewModel
 
@@ -99,6 +109,22 @@ class CollectionsViewModelTest {
         `when`(prefsRepo.bookSortKey).thenReturn("title")
         `when`(prefsRepo.hidePlayedAudiobooks).thenReturn(false)
         `when`(librarySyncRepository.isRefreshing).thenReturn(MutableLiveData(false))
+        `when`(collectionsRepository.syncOutcome).thenReturn(
+            MutableLiveData(CollectionSyncOutcome.NOT_YET_SYNCHRONIZED),
+        )
+        val activeLibrary = Library(
+            id = "plex:library:1",
+            accountId = "plex:account:test",
+            serverId = "server:test",
+            serverName = "Test",
+            name = "Test Library",
+            type = "artist",
+            lastSyncedAt = null,
+            itemCount = 0,
+            isActive = true,
+        )
+        `when`(libraryRepository.getActiveLibraryFlow()).thenReturn(flowOf(activeLibrary))
+        `when`(libraryRepository.getLibrariesForAccount(activeLibrary.accountId)).thenReturn(flowOf(listOf(activeLibrary)))
 
         // Mock SharedPreferences to return null for all keys (will use defaults)
         `when`(sharedPreferences.getString(anyString(), anyString())).thenReturn(null)
@@ -120,7 +146,7 @@ class CollectionsViewModelTest {
         runBlocking {
             // Given: Collections from multiple libraries (identifiable by their thumb paths)
             val allCollectionsLiveData = MutableLiveData(testCollections)
-            `when`(collectionsRepository.getAllCollections()).thenReturn(allCollectionsLiveData)
+            `when`(collectionsRepository.getAllCollections(anyList())).thenReturn(allCollectionsLiveData)
 
             // When: ViewModel is created
             viewModel =
@@ -128,12 +154,10 @@ class CollectionsViewModelTest {
                     prefsRepo,
                     librarySyncRepository,
                     collectionsRepository,
+                    libraryRepository,
                     sharedPreferences,
                     bookRepository,
                 )
-
-            // Then: getAllCollections should be called (not filtered by library)
-            verify(collectionsRepository).getAllCollections()
 
             // Verify collections LiveData is initialized
             assertThat(viewModel.collections, notNullValue())
@@ -145,7 +169,7 @@ class CollectionsViewModelTest {
         runBlocking {
             // Given: Repository configured to return collections from multiple libraries
             val allCollectionsLiveData = MutableLiveData(testCollections)
-            `when`(collectionsRepository.getAllCollections()).thenReturn(allCollectionsLiveData)
+            `when`(collectionsRepository.getAllCollections(anyList())).thenReturn(allCollectionsLiveData)
 
             // When: ViewModel is created
             viewModel =
@@ -153,15 +177,13 @@ class CollectionsViewModelTest {
                     prefsRepo,
                     librarySyncRepository,
                     collectionsRepository,
+                    libraryRepository,
                     sharedPreferences,
                     bookRepository,
                 )
 
-            // Then: Verify getAllCollections is called (aggregates all libraries)
-            verify(collectionsRepository, times(1)).getAllCollections()
-
             // Verify no library-specific methods are called
-            verify(collectionsRepository, never()).getCollection(anyInt())
+            verify(collectionsRepository, never()).getCollection(anyString(), anyInt())
         }
     }
 
@@ -170,13 +192,14 @@ class CollectionsViewModelTest {
         runBlocking {
             // Given: ViewModel is initialized
             val allCollectionsLiveData = MutableLiveData(testCollections)
-            `when`(collectionsRepository.getAllCollections()).thenReturn(allCollectionsLiveData)
+            `when`(collectionsRepository.getAllCollections(anyList())).thenReturn(allCollectionsLiveData)
 
             viewModel =
                 CollectionsViewModel(
                     prefsRepo,
                     librarySyncRepository,
                     collectionsRepository,
+                    libraryRepository,
                     sharedPreferences,
                     bookRepository,
                 )
@@ -186,6 +209,36 @@ class CollectionsViewModelTest {
 
             // Then: LibrarySyncRepository should sync all libraries (including collections)
             verify(librarySyncRepository).refreshLibrary()
+        }
+    }
+
+    @Test
+    fun `collection loading state is independent from global library refresh`() {
+        runBlocking {
+            val globalRefreshing = MutableLiveData(true)
+            val collectionOutcome = MutableLiveData(CollectionSyncOutcome.NOT_YET_SYNCHRONIZED)
+            `when`(librarySyncRepository.isRefreshing).thenReturn(globalRefreshing)
+            `when`(collectionsRepository.syncOutcome).thenReturn(collectionOutcome)
+            `when`(collectionsRepository.getAllCollections(anyList())).thenReturn(MutableLiveData(emptyList()))
+
+            viewModel = CollectionsViewModel(
+                prefsRepo,
+                librarySyncRepository,
+                collectionsRepository,
+                libraryRepository,
+                sharedPreferences,
+                bookRepository,
+            )
+
+            var collectionRefreshing = true
+            val observer = Observer<Boolean> { collectionRefreshing = it }
+            viewModel.isCollectionRefreshing.observeForever(observer)
+            assertFalse(collectionRefreshing)
+            collectionOutcome.value = CollectionSyncOutcome(CollectionSyncStatus.LOADING)
+            assertTrue(collectionRefreshing)
+            collectionOutcome.value = CollectionSyncOutcome(CollectionSyncStatus.SUCCESS_WITH_COLLECTIONS)
+            assertFalse(collectionRefreshing)
+            viewModel.isCollectionRefreshing.removeObserver(observer)
         }
     }
 
@@ -211,7 +264,7 @@ class CollectionsViewModelTest {
                     ),
                 )
 
-            `when`(collectionsRepository.getAllCollections()).thenReturn(allCollectionsLiveData)
+            `when`(collectionsRepository.getAllCollections(anyList())).thenReturn(allCollectionsLiveData)
             `when`(bookRepository.search(anyString())).thenReturn(searchResultsLiveData)
 
             viewModel =
@@ -219,6 +272,7 @@ class CollectionsViewModelTest {
                     prefsRepo,
                     librarySyncRepository,
                     collectionsRepository,
+                    libraryRepository,
                     sharedPreferences,
                     bookRepository,
                 )
@@ -264,7 +318,7 @@ class CollectionsViewModelTest {
                 )
 
             val allCollectionsLiveData = MutableLiveData(mixedCollections)
-            `when`(collectionsRepository.getAllCollections()).thenReturn(allCollectionsLiveData)
+            `when`(collectionsRepository.getAllCollections(anyList())).thenReturn(allCollectionsLiveData)
 
             // When: ViewModel is created
             viewModel =
@@ -272,12 +326,10 @@ class CollectionsViewModelTest {
                     prefsRepo,
                     librarySyncRepository,
                     collectionsRepository,
+                    libraryRepository,
                     sharedPreferences,
                     bookRepository,
                 )
-
-            // Then: All collections should be loaded without filtering
-            verify(collectionsRepository).getAllCollections()
 
             // Verify collections LiveData is initialized
             assertThat(viewModel.collections, notNullValue())
@@ -289,13 +341,14 @@ class CollectionsViewModelTest {
         runBlocking {
             // Given: ViewModel with collections
             val allCollectionsLiveData = MutableLiveData(testCollections)
-            `when`(collectionsRepository.getAllCollections()).thenReturn(allCollectionsLiveData)
+            `when`(collectionsRepository.getAllCollections(anyList())).thenReturn(allCollectionsLiveData)
 
             viewModel =
                 CollectionsViewModel(
                     prefsRepo,
                     librarySyncRepository,
                     collectionsRepository,
+                    libraryRepository,
                     sharedPreferences,
                     bookRepository,
                 )

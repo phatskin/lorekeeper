@@ -25,6 +25,8 @@ import local.oss.chronicle.features.login.ChooseServerFragment
 import local.oss.chronicle.features.login.ChooseUserFragment
 import local.oss.chronicle.features.login.LoginFragment
 import local.oss.chronicle.features.login.PlexOAuthDialogFragment
+import local.oss.chronicle.features.update.UpdateCoordinator
+import local.oss.chronicle.features.update.UpdateRepository
 import local.oss.chronicle.injection.modules.AppModule
 import java.io.File
 import javax.inject.Singleton
@@ -122,6 +124,10 @@ interface AppComponent {
     fun scopedPlexServiceFactory(): ScopedPlexServiceFactory
 
     fun playbackUrlResolver(): PlaybackUrlResolver
+
+    fun updateRepository(): UpdateRepository
+
+    fun updateCoordinator(): UpdateCoordinator
 
     // Inject
     fun inject(chronicleApplication: ChronicleApplication)

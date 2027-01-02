@@ -165,6 +165,9 @@ class MainActivity : AppCompatActivity() {
         binding.lifecycleOwner = this
         binding.viewModel = viewModel
 
+        val updateCoordinator = (application as ChronicleApplication).appComponent.updateCoordinator()
+        updateCoordinator.attach(binding.updateNotificationBar, this)
+
         val prefsRepo = (application as ChronicleApplication).appComponent.prefsRepo()
         addMenuProvider(
             object : MenuProvider {
@@ -575,11 +578,13 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         Timber.i("MainActivity onStart()")
+        (application as ChronicleApplication).appComponent.updateCoordinator().onActivityStarted(this)
         localBroadcastManager.registerReceiver(onPlaybackError, IntentFilter(ACTION_PLAYBACK_ERROR))
     }
 
     override fun onStop() {
         Timber.i("MainActivity onStop()")
+        (application as ChronicleApplication).appComponent.updateCoordinator().onActivityStopped()
         localBroadcastManager.unregisterReceiver(onPlaybackError)
         super.onStop()
     }

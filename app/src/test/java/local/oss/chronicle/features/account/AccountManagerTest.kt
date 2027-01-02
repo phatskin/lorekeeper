@@ -7,6 +7,7 @@ import kotlinx.coroutines.runBlocking
 import local.oss.chronicle.data.local.AccountRepository
 import local.oss.chronicle.data.local.BookRepository
 import local.oss.chronicle.data.local.LibraryRepository
+import local.oss.chronicle.data.local.LibrarySyncRepository
 import local.oss.chronicle.data.local.TrackRepository
 import local.oss.chronicle.architecture.PlexConnectionManager
 import local.oss.chronicle.data.model.Account
@@ -29,6 +30,7 @@ class AccountManagerTest {
     private lateinit var bookRepository: BookRepository
     private lateinit var trackRepository: TrackRepository
     private lateinit var plexConnectionManager: PlexConnectionManager
+    private lateinit var librarySyncRepository: LibrarySyncRepository
     private lateinit var accountManager: AccountManager
 
     @Before
@@ -40,6 +42,7 @@ class AccountManagerTest {
         bookRepository = mock()
         trackRepository = mock()
         plexConnectionManager = mock()
+        librarySyncRepository = mock()
 
         accountManager =
             AccountManager(
@@ -50,6 +53,7 @@ class AccountManagerTest {
                 bookRepository,
                 trackRepository,
                 plexConnectionManager,
+                librarySyncRepository,
             )
     }
 

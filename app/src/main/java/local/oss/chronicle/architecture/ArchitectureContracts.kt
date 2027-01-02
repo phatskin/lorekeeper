@@ -198,6 +198,10 @@ sealed interface PlexRequestContextResult {
 }
 
 interface PlexRequestContextProvider {
+    /** Active account identity used to authorize library-scoped operations. */
+    val activeAccountId: String?
+        get() = null
+
     suspend fun getContext(
         serverId: String,
         libraryId: String? = null,

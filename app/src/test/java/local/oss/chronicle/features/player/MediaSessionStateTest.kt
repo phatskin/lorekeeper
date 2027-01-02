@@ -28,7 +28,7 @@ import org.robolectric.annotation.Config
  * - Metadata (title, album, duration) for audiobook identification
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [28]) // Use Android P for testing
+@Config(sdk = [30]) // Match the application's minimum supported API for testing
 class MediaSessionStateTest {
     private lateinit var context: Context
     private lateinit var session: MediaSessionCompat

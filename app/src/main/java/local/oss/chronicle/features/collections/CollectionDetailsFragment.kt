@@ -27,16 +27,18 @@ import javax.inject.Inject
 @ExperimentalCoroutinesApi
 class CollectionDetailsFragment : Fragment() {
     companion object {
-        fun newInstance(collectionId: Int): CollectionDetailsFragment {
+        fun newInstance(collectionId: Int, scopeKey: String): CollectionDetailsFragment {
             val newFrag = CollectionDetailsFragment()
             val args = Bundle()
             args.putInt(ARG_COLLECTION_ID, collectionId)
+            args.putString(ARG_SCOPE_KEY, scopeKey)
             newFrag.arguments = args
             return newFrag
         }
 
         const val TAG = "collection details tag"
         const val ARG_COLLECTION_ID = "collection_id"
+        const val ARG_SCOPE_KEY = "collection_scope_key"
     }
 
     @Inject
@@ -74,8 +76,10 @@ class CollectionDetailsFragment : Fragment() {
         val binding = FragmentCollectionDetailsBinding.inflate(inflater, container, false)
 
         val inputId = requireArguments().getInt(ARG_COLLECTION_ID)
+        val inputScopeKey = requireArguments().getString(ARG_SCOPE_KEY).orEmpty()
 
         viewModelFactory.collectionId = inputId
+        viewModelFactory.scopeKey = inputScopeKey
         viewModel =
             ViewModelProvider(this, viewModelFactory)
                 .get(CollectionDetailsViewModel::class.java)

@@ -17,7 +17,10 @@ class CredentialManagerTest {
     @Before
     fun setup() {
         context = ApplicationProvider.getApplicationContext()
-        credentialManager = CredentialManager(context)
+        credentialManager = CredentialManager(
+            context,
+            context.getSharedPreferences("credential_manager_test", Context.MODE_PRIVATE),
+        )
         // Clean state before each test
         credentialManager.clearAllCredentials()
     }

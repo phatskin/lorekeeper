@@ -28,6 +28,9 @@ class PlexRequestContextProviderImpl
         private val serverRepository: PlexServerRepository,
         private val connectionManager: PlexConnectionManager,
     ) : PlexRequestContextProvider {
+        override val activeAccountId: String?
+            get() = accountSession.state.value.accountId
+
         override suspend fun getContext(
             serverId: String,
             libraryId: String?,

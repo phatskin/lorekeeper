@@ -15,6 +15,9 @@
     <string name="collections_loading">Loading collections…</string>
     <string name="collections_offline_empty">Collections are unavailable offline. Cached collections will appear here when available.</string>
     <string name="no_collections_found">No collections found</string>
+    <string name="collections_sync_failed">Collections could not be refreshed. Pull to retry.</string>
+    <string name="collections_partial_sync">Some collection contents could not be refreshed. Previously verified books are retained.</string>
+    <string name="collections_not_synced">Collections have not been synchronized yet. Pull to refresh.</string>
     <string name="tab_settings">Settings</string>
 
     <!-- Login page -->
@@ -427,6 +430,25 @@
     <string name="playback_error_unknown">Unknown playback error</string>
     <string name="toggle_watched">Toggle Watched</string>
     <string name="settings_version_title">Version information</string>
+    <string name="settings_category_updates">Updates</string>
+    <string name="settings_check_for_updates">Check for updates</string>
+    <string name="settings_check_for_updates_explanation">Check the official Lorekeeper GitHub release feed.</string>
+    <string name="settings_no_updates">Lorekeeper is up to date.</string>
+    <string name="settings_update_check_failed">Unable to check for updates right now.</string>
+    <string name="settings_update_available_value">Update available: %1$s</string>
+    <string name="settings_update_available_explanation">Open update details and the official download link.</string>
+    <string name="update_available">Update available</string>
+    <string name="update_available_version">Lorekeeper %1$s is available</string>
+    <string name="update_view">View</string>
+    <string name="update_close">Dismiss update notification</string>
+    <string name="update_details_title">Lorekeeper update</string>
+    <string name="update_details_message">Installed: %1$s\nAvailable: %2$s\nRelease date: %3$s\nDownload size: %4$s\n\n%5$s</string>
+    <string name="update_view_release">View release</string>
+    <string name="update_download">Download update</string>
+    <string name="update_size_unknown">Not available</string>
+    <string name="update_date_unknown">Not available</string>
+    <string name="update_notes_unavailable">Release notes unavailable.</string>
+    <string name="update_no_browser">No compatible browser is available.</string>
 
     <!-- Account Management -->
     <string name="accounts_title">Accounts &amp; Libraries</string>

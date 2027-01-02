@@ -42,10 +42,10 @@ For a normal development build, use Java 17 and an Android SDK configured throug
 ./gradlew :app:assembleDebug
 ```
 
-The first public beta is configured as version `0.1.0`, version code `67`, on the beta channel. A distributable candidate must be built from a clean, reviewed checkout with the owner-managed release keystore and an approved HTTPS feedback endpoint:
+The current public beta candidate is version `0.1.1`, version code `68`, on the beta channel. A distributable candidate must be built from a clean, reviewed checkout with the owner-managed release keystore and an approved HTTPS feedback endpoint:
 
 ```bash
-INITIAL_PUBLIC_RELEASE=true \
+PREVIOUS_RELEASE_METADATA_FILE='distribution/beta/Lorekeeper-0.1.0-beta.json' \
 FEEDBACK_API_BASE_URL='https://<approved-feedback-endpoint>' \
 ./scripts/build-beta.sh
 ```

@@ -36,6 +36,15 @@ fun PlexMediaContainer.asTrackList(libraryId: String): List<MediaItemTrack> {
     return metadata.asMediaItemTracks(libraryId)
 }
 
-fun PlexMediaContainer.asCollections(): List<Collection> {
-    return metadata.map { Collection.from(it) }
+fun PlexMediaContainer.asCollections(
+    accountId: String = Collection.LEGACY_SCOPE,
+    serverId: String = Collection.LEGACY_SCOPE,
+    libraryId: String = Collection.LEGACY_SCOPE,
+): List<Collection> {
+    // Some Plex versions use Directory for collection responses. Prefer Metadata, but accept the
+    // equivalent shape without weakening the normal audiobook parser.
+    val entries = metadata.ifEmpty { plexDirectories }
+    return entries.mapNotNull { directory ->
+        runCatching { Collection.from(directory, accountId, serverId, libraryId) }.getOrNull()
+    }
 }

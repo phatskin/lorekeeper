@@ -150,12 +150,12 @@ interface PlexMediaService {
         @Path("libraryId") libraryId: String,
         @Query("X-Plex-Container-Start") containerStart: Int = 0,
         @Query("X-Plex-Container-Size") containerSize: Int = 100,
-    ): PlexMediaContainerWrapper
+    ): Response<PlexMediaContainerWrapper>
 
     @GET("/library/collections/{collectionId}/children")
     suspend fun fetchBooksInCollection(
         @Path("collectionId") collectionId: Int,
-    ): PlexMediaContainerWrapper
+    ): Response<PlexMediaContainerWrapper>
 
     /**
      * Requests a playback decision from Plex for the given media item.

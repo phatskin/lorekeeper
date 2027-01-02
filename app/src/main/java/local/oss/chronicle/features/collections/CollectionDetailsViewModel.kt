@@ -10,13 +10,14 @@ import javax.inject.Inject
 
 class CollectionDetailsViewModel(
     private val collectionId: Int,
+    private val scopeKey: String,
     private val bookRepo: BookRepository,
     private val collectionRepo: CollectionsRepository,
     prefsRepo: PrefsRepo,
     sharedPreferences: SharedPreferences,
 ) : ViewModel() {
     private suspend fun getBooksInCollection(): List<Audiobook> {
-        val childIds = collectionRepo.getChildIds(collectionId)
+        val childIds = collectionRepo.getChildIds(scopeKey, collectionId)
         return childIds.mapNotNull {
             // childIds are Long, convert to String format
             bookRepo.getAudiobookAsync("plex:$it")
@@ -27,7 +28,7 @@ class CollectionDetailsViewModel(
     val booksInCollection: LiveData<List<Audiobook>>
         get() = _booksInCollection
 
-    val title = collectionRepo.getCollection(collectionId)
+    val title = collectionRepo.getCollection(scopeKey, collectionId)
 
     init {
         viewModelScope.launch {
@@ -52,11 +53,13 @@ class CollectionDetailsViewModel(
             private val collectionRepo: CollectionsRepository,
         ) : ViewModelProvider.Factory {
             var collectionId: Int? = null
+            var scopeKey: String? = null
 
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
                 if (modelClass.isAssignableFrom(CollectionDetailsViewModel::class.java)) {
                     return CollectionDetailsViewModel(
                         collectionId!!,
+                        scopeKey!!,
                         bookRepo,
                         collectionRepo,
                         prefsRepo,

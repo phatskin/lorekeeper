@@ -4,13 +4,15 @@ import android.widget.Toast
 import android.widget.Toast.LENGTH_LONG
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import local.oss.chronicle.application.Injector
 import local.oss.chronicle.data.model.Library
@@ -38,6 +40,8 @@ class LibrarySyncRepository
     ) {
         private var repoJob = Job()
         private val repoScope = CoroutineScope(repoJob + Dispatchers.IO)
+        private val collectionSyncMutex = Mutex()
+        private var standaloneCollectionRefreshJob: Job? = null
 
         private var _isRefreshing = MutableLiveData<Boolean>(false)
         val isRefreshing: LiveData<Boolean>
@@ -110,27 +114,33 @@ class LibrarySyncRepository
         private suspend fun syncAllLibraries() {
             Timber.d("syncAllLibraries: Fetching all libraries from database")
             val allLibraries = libraryRepository.getAllLibraries().first()
+            val activeAccountId = requestContextProvider.activeAccountId
+            if (activeAccountId.isNullOrBlank()) {
+                Timber.w("Skipping library sync because no active account identity is available")
+                return
+            }
+            val authorizedLibraries = allLibraries.filter { it.accountId == activeAccountId }
 
-            Timber.i("syncAllLibraries: Retrieved ${allLibraries.size} libraries")
-            allLibraries.forEachIndexed { index, library ->
+            Timber.i("syncAllLibraries: Retrieved ${authorizedLibraries.size} authorized libraries")
+            authorizedLibraries.forEachIndexed { index, library ->
                 Timber.d(
                     "  Library $index: ${library.name} (ID: ${library.id}, Account: ${library.accountId}, Server: ${library.serverId})",
                 )
             }
 
-            if (allLibraries.isEmpty()) {
+            if (authorizedLibraries.isEmpty()) {
                 Timber.w("No libraries found to sync")
                 return
             }
 
-            Timber.i("Starting sync for ${allLibraries.size} libraries")
+            Timber.i("Starting sync for ${authorizedLibraries.size} libraries")
             var successCount = 0
             var failureCount = 0
 
-            for ((index, library) in allLibraries.withIndex()) {
+            for ((index, library) in authorizedLibraries.withIndex()) {
                 try {
                     Timber.i(
-                        "Syncing library ${index + 1}/${allLibraries.size}: ${library.name} (ID: ${library.id}, Account: ${library.accountId})",
+                        "Syncing library ${index + 1}/${authorizedLibraries.size}: ${library.name} (ID: ${library.id}, Account: ${library.accountId})",
                     )
                     syncLibrary(library)
                     successCount++
@@ -212,20 +222,56 @@ class LibrarySyncRepository
 
             val numericLibraryId = library.id.removePrefix("plex:library:")
             val bookSyncStatus = bookRepository.refreshDataPaginated(context, library.id, numericLibraryId)
-            if (bookSyncStatus != LibraryBookSyncStatus.SUCCESS_WITH_DATA &&
-                bookSyncStatus != LibraryBookSyncStatus.SUCCESS_VALID_EMPTY_LIBRARY
+            if (bookSyncStatus == LibraryBookSyncStatus.SUCCESS_WITH_DATA ||
+                bookSyncStatus == LibraryBookSyncStatus.SUCCESS_VALID_EMPTY_LIBRARY
             ) {
-                Timber.w(
-                    "Library sync stopped after book refresh status=$bookSyncStatus library=${library.id}",
-                )
-                return
+                trackRepository.refreshDataPaginated(context, library.id, numericLibraryId)
+                libraryRepository.updateSyncTimestamp(library.id, System.currentTimeMillis())
+                val bookCount = bookRepository.getBookCountForLibrary(library.id)
+                libraryRepository.updateItemCount(library.id, bookCount)
+            } else {
+                Timber.w("Book sync did not complete; continuing independent collection sync status=$bookSyncStatus library=${library.id}")
             }
-            trackRepository.refreshDataPaginated(context, library.id, numericLibraryId)
-            libraryRepository.updateSyncTimestamp(library.id, System.currentTimeMillis())
-            val bookCount = bookRepository.getBookCountForLibrary(library.id)
-            libraryRepository.updateItemCount(library.id, bookCount)
-            collectionsRepository.refreshCollectionsPaginated(context, library.id, numericLibraryId)
+            collectionSyncMutex.withLock {
+                collectionsRepository.refreshCollectionsPaginated(context, library.id, numericLibraryId)
+            }
             Timber.i("Successfully synced library with explicit request context: ${library.name}")
+        }
+
+        /** Starts a collection-only refresh after library selection without duplicating the full sync. */
+        fun refreshCollectionsForLibrary(library: Library) {
+            synchronized(this) {
+                if (standaloneCollectionRefreshJob?.isActive == true) return
+                standaloneCollectionRefreshJob = repoScope.launch {
+                    try {
+                        val activeAccountId = requestContextProvider.activeAccountId
+                        if (activeAccountId != library.accountId) {
+                            Timber.w("Skipping collection refresh for non-active account library=${library.id}")
+                            return@launch
+                        }
+                        when (
+                            val result = requestContextProvider.getContext(
+                                serverId = library.serverId,
+                                libraryId = library.id,
+                                reason = PlexConnectionRequestReason.LIBRARY_SYNC,
+                            )
+                        ) {
+                            is PlexRequestContextResult.Success -> {
+                                collectionSyncMutex.withLock {
+                                    collectionsRepository.refreshCollectionsPaginated(
+                                        result.context,
+                                        library.id,
+                                        library.id.removePrefix("plex:library:"),
+                                    )
+                                }
+                            }
+                            is PlexRequestContextResult.Failure -> Timber.w("Collection-only context unavailable: ${result.reason}")
+                        }
+                    } finally {
+                        standaloneCollectionRefreshJob = null
+                    }
+                }
+            }
         }
 
         /**

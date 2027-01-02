@@ -1,7 +1,7 @@
 # Lorekeeper beta distribution
 
-The first public beta uses package `com.phatskin.lorekeeper`, version `0.1.0`,
-version code `67`, and the permanent owner-managed certificate:
+The 0.1.1 public beta uses package `com.phatskin.lorekeeper`, version `0.1.1`,
+version code `68`, and the permanent owner-managed certificate:
 
 ```text
 49:63:0F:40:27:0F:30:30:C1:E5:80:A9:AB:17:0E:5A:56:30:A4:7E:25:05:16:23:0C:6E:CF:8D:7D:46:BB:DB
@@ -23,12 +23,11 @@ when they are not already supplied through an approved local credential
 mechanism. Passwords must never be placed in Git, scripts, command-line
 arguments, or Codex messages.
 
-## Build the first candidate
+## Build the 0.1.1 candidate
 
 Run from a clean checkout after reviewing the exact source revision:
 
 ```bash
-INITIAL_PUBLIC_RELEASE=true \
 FEEDBACK_API_BASE_URL='https://script.google.com/macros/s/<approved-deployment>/exec' \
 ./scripts/build-beta.sh
 ```
@@ -41,16 +40,16 @@ HTTPS, or the APK identity is wrong.
 Generated files:
 
 ```text
-distribution/beta/Lorekeeper-0.1.0-beta.apk
-distribution/beta/Lorekeeper-0.1.0-beta.apk.sha256
-distribution/beta/Lorekeeper-0.1.0-beta.json
+distribution/beta/Lorekeeper-0.1.1-beta.apk
+distribution/beta/Lorekeeper-0.1.1-beta.apk.sha256
+distribution/beta/Lorekeeper-0.1.1-beta.json
 ```
 
 The metadata file records the package, version, version code, APK size and
 checksum, certificate fingerprint, minimum Android version, build timestamp,
 source revision, and dirty-worktree/reproducibility status.
 
-For later releases, place the previous candidate metadata at
+For this release, place the previous 0.1.0 candidate metadata at
 `distribution/previous-release-metadata.json` or set
 `PREVIOUS_RELEASE_METADATA_FILE` to its path. The new version code must be
 higher than the recorded value.

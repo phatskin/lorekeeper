@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.first
 import local.oss.chronicle.data.local.AccountRepository
 import local.oss.chronicle.data.local.BookRepository
 import local.oss.chronicle.data.local.LibraryRepository
+import local.oss.chronicle.data.local.LibrarySyncRepository
 import local.oss.chronicle.data.local.TrackRepository
 import local.oss.chronicle.data.model.Account
 import local.oss.chronicle.data.model.Library
@@ -32,6 +33,7 @@ class AccountManager
         private val bookRepository: BookRepository,
         private val trackRepository: TrackRepository,
         private val plexConnectionManager: PlexConnectionManager,
+        private val librarySyncRepository: LibrarySyncRepository,
     ) {
         // ===== Account Operations =====
 
@@ -154,6 +156,9 @@ class AccountManager
 
             // Set as active library
             activeLibraryProvider.switchToLibrary(library.id)
+            // Start collection discovery immediately using the explicit library scope. The full
+            // book/track refresh remains coordinated by LibrarySyncRepository and is coalesced.
+            librarySyncRepository.refreshCollectionsForLibrary(library)
 
             return Pair(account, library)
         }

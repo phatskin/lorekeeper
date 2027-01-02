@@ -18,6 +18,16 @@ class CredentialManager
     constructor(
         private val context: Context,
     ) {
+        /** JVM-test storage seam; production injection always uses the encrypted backend below. */
+        internal constructor(
+            context: Context,
+            testPreferences: SharedPreferences,
+        ) : this(context) {
+            testPreferencesOverride = testPreferences
+        }
+
+        private var testPreferencesOverride: SharedPreferences? = null
+
         private val masterKey by lazy {
             MasterKey.Builder(context)
                 .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
@@ -25,13 +35,13 @@ class CredentialManager
         }
 
         private val encryptedPrefs: SharedPreferences by lazy {
-            EncryptedSharedPreferences.create(
-                context,
-                ENCRYPTED_PREFS_FILE,
-                masterKey,
-                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
-            )
+            testPreferencesOverride ?: EncryptedSharedPreferences.create(
+                    context,
+                    ENCRYPTED_PREFS_FILE,
+                    masterKey,
+                    EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                    EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
+                )
         }
 
         /**

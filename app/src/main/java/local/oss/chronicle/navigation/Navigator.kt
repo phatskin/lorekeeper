@@ -196,8 +196,8 @@ class Navigator
                 .commit()
         }
 
-        fun showCollectionDetails(collectionId: Int) {
-            val collectionDetails = CollectionDetailsFragment.newInstance(collectionId)
+        fun showCollectionDetails(collectionId: Int, scopeKey: String) {
+            val collectionDetails = CollectionDetailsFragment.newInstance(collectionId, scopeKey)
             fragmentManager.beginTransaction()
                 .replace(R.id.fragNavHost, collectionDetails)
                 .addToBackStack(CollectionDetailsFragment.TAG)

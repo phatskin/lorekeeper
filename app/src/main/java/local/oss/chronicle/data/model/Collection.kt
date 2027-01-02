@@ -1,7 +1,7 @@
 package local.oss.chronicle.data.model
 
 import androidx.room.Entity
-import androidx.room.PrimaryKey
+import androidx.room.Index
 import androidx.room.TypeConverter
 import androidx.room.TypeConverters
 import com.squareup.moshi.Types
@@ -12,10 +12,17 @@ import local.oss.chronicle.data.sources.plex.PlexMediaSource
 import local.oss.chronicle.data.sources.plex.model.PlexDirectory
 
 @TypeConverters(CollectionIdConverter::class)
-@Entity
+@Entity(
+    primaryKeys = ["scopeKey", "id"],
+    indices = [Index(value = ["accountId", "serverId", "libraryId"])],
+)
 data class Collection(
-    @PrimaryKey
     val id: Int,
+    /** Stable account/server/library scope for this Plex collection. */
+    val scopeKey: String = LEGACY_SCOPE,
+    val accountId: String = LEGACY_SCOPE,
+    val serverId: String = LEGACY_SCOPE,
+    val libraryId: String = LEGACY_SCOPE,
     /** Unique long representing a [MediaSource] in [SourceManager] */
     val source: Long,
     val title: String,
@@ -24,11 +31,36 @@ data class Collection(
     val isCached: Boolean = false,
     val thumb: String = "",
     val childIds: List<Long> = emptyList(),
+    /** RESOLVED, EMPTY, or UNRESOLVED when Plex did not provide trustworthy children. */
+    val membershipState: String = MEMBERSHIP_UNRESOLVED,
+    val membershipUpdatedAt: Long = 0L,
 ) {
     companion object {
-        fun from(dir: PlexDirectory) =
+        const val LEGACY_SCOPE = "legacy:unscoped"
+        const val MEMBERSHIP_RESOLVED = "RESOLVED"
+        const val MEMBERSHIP_EMPTY = "EMPTY"
+        const val MEMBERSHIP_UNRESOLVED = "UNRESOLVED"
+        const val MEMBERSHIP_STALE = "STALE"
+
+        /** Length-prefixing prevents collisions if an identity contains the separator. */
+        fun scopeKeyFor(
+            accountId: String,
+            serverId: String,
+            libraryId: String,
+        ): String = listOf(accountId, serverId, libraryId).joinToString("") { "${it.length}:$it" }
+
+        fun from(
+            dir: PlexDirectory,
+            accountId: String = LEGACY_SCOPE,
+            serverId: String = LEGACY_SCOPE,
+            libraryId: String = LEGACY_SCOPE,
+        ) =
             Collection(
                 id = dir.ratingKey.toInt(),
+                scopeKey = scopeKeyFor(accountId, serverId, libraryId),
+                accountId = accountId,
+                serverId = serverId,
+                libraryId = libraryId,
                 source = PlexMediaSource.MEDIA_SOURCE_ID_PLEX,
                 title = dir.title,
                 childCount = dir.childCount,

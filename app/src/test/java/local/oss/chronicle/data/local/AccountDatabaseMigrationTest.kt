@@ -21,7 +21,7 @@ import org.robolectric.annotation.Config
  * in production and asserts that existing rows survive the upgrade.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(manifest = Config.NONE, sdk = [28])
+@Config(manifest = Config.NONE, sdk = [30])
 class AccountDatabaseMigrationTest {
     private val factory = FrameworkSQLiteOpenHelperFactory()
 

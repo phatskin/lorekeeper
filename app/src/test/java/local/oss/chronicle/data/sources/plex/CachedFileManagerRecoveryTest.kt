@@ -54,7 +54,7 @@ import java.io.File
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(manifest = "src/test/AndroidManifest.xml")
+@Config(manifest = Config.NONE)
 class CachedFileManagerRecoveryTest {
     private val dispatcher = UnconfinedTestDispatcher()
 

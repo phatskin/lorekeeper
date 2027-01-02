@@ -30,8 +30,8 @@ android {
         applicationId = configuredDistributionApplicationId ?: "local.oss.chronicle"
         minSdk = 30
         targetSdk = 36
-        versionCode = 67
-        versionName = "0.1.0"
+        versionCode = 68
+        versionName = "0.1.1"
 
         // Public endpoint only; no shared secret or credential is ever embedded in the APK.
         buildConfigField("String", "FEEDBACK_API_BASE_URL", "\"${feedbackApiBaseUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
@@ -127,6 +127,12 @@ android {
     buildFeatures {
         dataBinding = true
         buildConfig = true
+    }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
     }
 
     packaging {

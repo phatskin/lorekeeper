@@ -30,6 +30,10 @@ import local.oss.chronicle.features.appearance.AppearanceMode
 import local.oss.chronicle.features.appearance.AppearancePalettes
 import local.oss.chronicle.features.appearance.DarkPalette
 import local.oss.chronicle.features.player.MediaServiceConnection
+import local.oss.chronicle.features.update.UpdateCheckResult
+import local.oss.chronicle.features.update.UpdateCoordinator
+import local.oss.chronicle.features.update.UpdateRepository
+import local.oss.chronicle.features.update.UpdateRelease
 import local.oss.chronicle.features.settings.SettingsViewModel.NavigationDestination.*
 import local.oss.chronicle.navigation.Navigator
 import local.oss.chronicle.util.Event
@@ -64,6 +68,8 @@ class SettingsViewModel(
     private val accountSession: PlexAccountSession,
     private val collectionsRepository: CollectionsRepository,
     private val navigator: Navigator,
+    private val updateRepository: UpdateRepository,
+    private val updateCoordinator: UpdateCoordinator,
 ) : ViewModel() {
     @Suppress("UNCHECKED_CAST")
     class Factory
@@ -81,6 +87,8 @@ class SettingsViewModel(
             private val accountSession: PlexAccountSession,
             private val collectionsRepository: CollectionsRepository,
             private val navigator: Navigator,
+            private val updateRepository: UpdateRepository,
+            private val updateCoordinator: UpdateCoordinator,
         ) : ViewModelProvider.Factory {
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
                 if (modelClass.isAssignableFrom(SettingsViewModel::class.java)) {
@@ -97,6 +105,8 @@ class SettingsViewModel(
                         accountSession = accountSession,
                         collectionsRepository = collectionsRepository,
                         navigator = navigator,
+                        updateRepository = updateRepository,
+                        updateCoordinator = updateCoordinator,
                     ) as T
                 } else {
                     throw IllegalArgumentException(
@@ -162,6 +172,10 @@ class SettingsViewModel(
     private var _showPaletteChooser = MutableLiveData<Event<Unit>>()
     val showPaletteChooser: LiveData<Event<Unit>>
         get() = _showPaletteChooser
+
+    private var _showUpdateDetails = MutableLiveData<Event<UpdateRelease>>()
+    val showUpdateDetails: LiveData<Event<UpdateRelease>>
+        get() = _showUpdateDetails
 
     private val tapCounter = TapCounter()
 
@@ -823,6 +837,27 @@ class SettingsViewModel(
                         },
                 ),
                 PreferenceModel(
+                    PreferenceType.TITLE,
+                    FormattableString.from(R.string.settings_category_updates),
+                ),
+                PreferenceModel(
+                    type = PreferenceType.CLICKABLE,
+                    title = FormattableString.from(R.string.settings_check_for_updates),
+                    explanation = FormattableString.from(R.string.settings_check_for_updates_explanation),
+                    click = object : PreferenceClick {
+                        override fun onClick() {
+                            updateCoordinator.manualCheck(Injector.get().applicationContext()) { result ->
+                                when (result) {
+                                    is UpdateCheckResult.Available -> _showUpdateDetails.postEvent(result.release)
+                                    UpdateCheckResult.NoUpdate -> showUserMessage(FormattableString.from(R.string.settings_no_updates))
+                                    is UpdateCheckResult.Failed -> showUserMessage(FormattableString.from(R.string.settings_update_check_failed))
+                                }
+                                _preferences.postValue(makePreferences())
+                            }
+                        }
+                    },
+                ),
+                PreferenceModel(
                     type = PreferenceType.BOOLEAN,
                     title = FormattableString.from(R.string.settings_bug_report_icon_title),
                     explanation = FormattableString.from(R.string.settings_bug_report_icon_explanation),
@@ -870,6 +905,24 @@ class SettingsViewModel(
                         },
                 ),
             )
+
+        updateRepository.cachedUpdate()?.release
+            ?.takeIf { it.versionCode > BuildConfig.VERSION_CODE }
+            ?.let { release ->
+            list.add(
+                PreferenceModel(
+                    PreferenceType.CLICKABLE,
+                    FormattableString.ResourceString(
+                        stringRes = R.string.settings_update_available_value,
+                        placeHolderStrings = listOf(release.version),
+                    ),
+                    explanation = FormattableString.from(R.string.settings_update_available_explanation),
+                    click = object : PreferenceClick {
+                        override fun onClick() { _showUpdateDetails.postEvent(release) }
+                    },
+                ),
+            )
+        }
 
         if (BuildConfig.DEBUG) {
             list.addAll(

@@ -146,6 +146,10 @@ class SettingsFragment : Fragment() {
             AppearancePaletteChooserDialogFragment().show(parentFragmentManager, AppearancePaletteChooserDialogFragment.TAG)
         }
 
+        viewModel.showUpdateDetails.observeEvent(viewLifecycleOwner) { release ->
+            local.oss.chronicle.features.update.UpdateDetailsDialog.show(requireContext(), release)
+        }
+
         return binding.root
     }
 }

@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(manifest = Config.NONE, sdk = [28])
+@Config(manifest = Config.NONE, sdk = [30])
 class AccountDaoTest {
     @get:Rule
     val instantTaskExecutorRule = InstantTaskExecutorRule()

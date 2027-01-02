@@ -2,11 +2,14 @@ package local.oss.chronicle.features.collections
 
 import android.content.SharedPreferences
 import androidx.lifecycle.*
+import androidx.lifecycle.asLiveData
 import kotlinx.coroutines.launch
 import local.oss.chronicle.application.Injector
 import local.oss.chronicle.data.local.BookRepository
 import local.oss.chronicle.data.local.CollectionsRepository
+import local.oss.chronicle.data.local.CollectionSyncStatus
 import local.oss.chronicle.data.local.LibrarySyncRepository
+import local.oss.chronicle.data.local.LibraryRepository
 import local.oss.chronicle.data.local.PrefsRepo
 import local.oss.chronicle.data.local.PrefsRepo.Companion.KEY_BOOK_SORT_BY
 import local.oss.chronicle.data.local.PrefsRepo.Companion.KEY_HIDE_PLAYED_AUDIOBOOKS
@@ -25,6 +28,7 @@ class CollectionsViewModel(
     private val prefsRepo: PrefsRepo,
     private val librarySyncRepository: LibrarySyncRepository,
     collectionsRepository: CollectionsRepository,
+    private val libraryRepository: LibraryRepository,
     sharedPreferences: SharedPreferences,
     private val bookRepository: BookRepository,
 ) : ViewModel() {
@@ -37,6 +41,7 @@ class CollectionsViewModel(
             private val librarySyncRepository: LibrarySyncRepository,
             private val sharedPreferences: SharedPreferences,
             private val bookRepository: BookRepository,
+            private val libraryRepository: LibraryRepository,
         ) : ViewModelProvider.Factory {
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
                 if (modelClass.isAssignableFrom(CollectionsViewModel::class.java)) {
@@ -44,6 +49,7 @@ class CollectionsViewModel(
                         prefsRepo,
                         librarySyncRepository,
                         collectionsRepository,
+                        libraryRepository,
                         sharedPreferences,
                         bookRepository,
                     ) as T
@@ -91,7 +97,33 @@ class CollectionsViewModel(
 
     private var prevCollections = emptyList<Collection>()
 
-    private val allCollections = collectionsRepository.getAllCollections()
+    val syncOutcome = collectionsRepository.syncOutcome
+    val isCollectionRefreshing = syncOutcome.map { it.status == CollectionSyncStatus.LOADING }
+    val showCollectionSyncFailure = syncOutcome.map {
+        it.status == CollectionSyncStatus.AUTHENTICATION_FAILURE ||
+            it.status == CollectionSyncStatus.HTTP_FAILURE ||
+            it.status == CollectionSyncStatus.CONNECTIVITY_FAILURE ||
+            it.status == CollectionSyncStatus.PARSING_FAILURE
+    }
+    val showAuthoritativeEmpty = syncOutcome.map {
+        it.status == CollectionSyncStatus.SUCCESS_AUTHORITATIVE_EMPTY
+    }
+    val showPartialResolution = syncOutcome.map {
+        it.status == CollectionSyncStatus.PARTIAL_CHILD_RESOLUTION
+    }
+
+    private val authorizedLibraries =
+        libraryRepository.getActiveLibraryFlow().asLiveData().switchMap { activeLibrary ->
+            activeLibrary?.let {
+                libraryRepository.getLibrariesForAccount(it.accountId).asLiveData()
+            } ?: MutableLiveData(emptyList())
+        }
+
+    private val allCollections = authorizedLibraries.switchMap { libraries ->
+        collectionsRepository.getAllCollections(
+            libraries.map { Collection.scopeKeyFor(it.accountId, it.serverId, it.id) },
+        )
+    }
     val collections =
         QuadLiveDataAsync(
             viewModelScope,
@@ -195,6 +227,13 @@ class CollectionsViewModel(
 
     fun refreshData() {
         librarySyncRepository.refreshLibrary()
+    }
+
+    /** Refreshes only the active library's collections, independent of book/track refresh work. */
+    fun refreshCollections() {
+        viewModelScope.launch {
+            libraryRepository.getActiveLibrary()?.let { librarySyncRepository.refreshCollectionsForLibrary(it) }
+        }
     }
 
     /** Toggles whether to show or hide played audiobooks in the library */
